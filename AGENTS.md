@@ -14,6 +14,8 @@ For project READMEs, follow [the README guidelines](README_GUIDELINES.md). Place
 
 For a version-five catalogue refresh, read [the catalogue refresh standard](presentation/CATALOGUE_REFRESH.md), [project rollout notes](presentation/CATALOGUE_REFRESH_PROJECTS.md) and, when a history reset is authorized, [the Git reset procedure](presentation/CATALOGUE_HISTORY_RESET.md). The refresh includes focused generator/build-code repairs, compact READMEs without file inventories, directory-based discovery, text-only navigation and canonical studio images. These documents define planned work; they do not themselves authorize changing other repositories or resetting history.
 
+For project summaries and MakerWorld print profiles, follow [the project summary workflow](presentation/PROJECT_SUMMARY.md). Generate one named plate per complete printable design, group at most nine per file (`working.3mf`, `working_2.3mf`, etc.), and generate `plates.yaml` with each file's plate numbers, source STL paths and print notes.
+
 ## Manufacturing files in Git
 
 Publish SCAD, STL, DXF, artwork and instructions as individual files in their part folder. Link to those files or the folder from the README. Omit ZIP bundles from generation, staging and commits, including print kits, label packs and navigation copies.
