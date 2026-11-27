@@ -70,6 +70,52 @@ def xy(points):
     return np.array([list(map(float, point.split("x"))) for point in points])
 
 
+def makerworld_listing(root, template, title, volumes):
+    source = root / "working_makerworld.yaml"
+    listing = dict(category=None, license=None, design_type="Original", design_credits=None,
+                   original_model_url=None, assembly=None, hardware=None)
+    if source.is_file():
+        listing.update(yaml.safe_load(source.read_text(encoding="utf-8")) or {})
+    listing["category_browser_url"] = "https://makerworld.com/en/3d-models"
+    listing["category_list_url"] = "https://github.com/iamdjem/modelprep/blob/main/deploy/src/data/makerworld-categories.json"
+    listing["field_inputs"] = dict(
+        category="single_category_choice", license="license_permission_choices",
+        design_type="upload_type_choice", design_credits="description_text",
+        original_model_url="source_link_for_remix",
+        printer="3mf_profile", nozzle_diameter_mm="3mf_profile", material="3mf_profile",
+        print_settings="3mf_profile", profile_name="text", profile_description="text",
+        assembly="description_text", hardware="description_text",
+    )
+    listing["model_name"] = title
+    # write_summary copies these settings verbatim and assigns every printable to slot 1.
+    with ZipFile(template) as archive:
+        settings = json.loads(archive.read("Metadata/project_settings.config"))
+    listing["printer"] = settings["printer_model"]
+    listing["nozzle_diameter_mm"] = float(settings["nozzle_diameter"][0])
+    listing["material"] = settings["filament_type"][0]
+    listing["filament_preset"] = settings["filament_settings_id"][0]
+    listing["filament_colour"] = settings["filament_colour"][0]
+    listing["print_settings"] = dict(
+        process=settings["print_settings_id"], build_plate=settings["curr_bed_type"],
+        layer_height_mm=float(settings["layer_height"]), wall_loops=int(settings["wall_loops"]),
+        infill_density=settings["sparse_infill_density"], infill_pattern=settings["sparse_infill_pattern"],
+        supports_enabled=str(settings["enable_support"]) == "1", support_type=settings.get("support_type"),
+    )
+    listing["print_profiles"] = []
+    for volume in volumes:
+        rows = volume["plates"]
+        first, last = rows[0]["catalogue_plate"], rows[-1]["catalogue_plate"]
+        span = str(first) if first == last else f"{first}–{last}"
+        listing["print_profiles"].append(dict(
+            file=volume["file"], name=f"{title} · {span}",
+            description=f"Catalogue plate{'s' if len(rows) > 1 else ''} {span}. "
+                        f"{listing['material']}, {settings['layer_height']} mm layers, "
+                        f"{settings['wall_loops']} walls and {settings['sparse_infill_density']} "
+                        f"{settings['sparse_infill_pattern']} infill.",
+        ))
+    return listing
+
+
 def write_summary(*, plates, template, output, title):
     """Each piece is a (name, oriented single-body trimesh in millimetres) pair."""
     names = [name for name, _ in plates]
@@ -176,6 +222,7 @@ def publish_summary(*, plates, template, folder, title, repo_root):
             volumes.append(dict(file=filename, plates=rows))
         index = dict(project=title, source_paths_relative_to="repository root",
                      max_plates_per_file=PLATES_PER_FILE, total_plates=len(plates), files=volumes)
+        index["makerworld"] = makerworld_listing(root, template, title, volumes)
         index_file = stage / "plates.yaml"
         index_file.write_text(yaml.safe_dump(index, sort_keys=False, allow_unicode=True), encoding="utf-8")
         expected = {volume["file"] for volume in volumes}
