@@ -18,7 +18,7 @@ A [5 by 5 OOBB plate, 3 mm thick](https://github.com/oomlout/oomlout_oobb_part_p
 
 ### Published projects
 
-Choose a project name or thumbnail for its overview and build instructions, or use the last column to go straight to its part folders. Each preview shows one representative example. Public links checked on 14 November 2026.
+Choose a project name or thumbnail for its overview and build instructions, or use the last column to go straight to its part folders. Each preview shows one representative example. Repository visibility checked on 2 December 2026.
 
 | Project | What it provides | Find a part |
 | --- | --- | --- |
@@ -33,25 +33,18 @@ Choose a project name or thumbnail for its overview and build instructions, or u
 | [![AI-generated CAD preview: Gears](presentation/images/projects/gears.png)](https://github.com/oomlout/oomlout_oobb_gear_version_5)<br>[Gears](https://github.com/oomlout/oomlout_oobb_gear_version_5) | Standard, flange, split, bearing and bevel variants. | [Browse variants](https://github.com/oomlout/oomlout_oobb_gear_version_5/tree/main/navigation_oobb/oobb/part/gear/) |
 | [![AI-generated CAD preview: Timing pulleys and couplers](presentation/images/projects/timing-pulleys.png)](https://github.com/oomlout/oomlout_oobb_part_timing_pulley_version_5)<br>[Timing pulleys and couplers](https://github.com/oomlout/oomlout_oobb_part_timing_pulley_version_5) | Belt pulleys, idlers, couplers and tensioners. | [Browse variants](https://github.com/oomlout/oomlout_oobb_part_timing_pulley_version_5/tree/main/navigation_oobb/oobb/part/) |
 | [![AI-generated CAD preview: Cycloidal gearbox](presentation/images/projects/cycloidal-gearbox.png)](https://github.com/oomlout/oomlout_oobb_part_motor_gearbox_cycloidal_version_5)<br>[Cycloidal gearbox](https://github.com/oomlout/oomlout_oobb_part_motor_gearbox_cycloidal_version_5) | A printable reduction mechanism with an illustrated assembly guide. | [Open V2 parts](https://github.com/oomlout/oomlout_oobb_part_motor_gearbox_cycloidal_version_5/tree/main/parts/oobb_part_motor_gearbox_cycloidal_simple_double_bearing_version_2_20_to_1_reduction/) |
+| [Phone holders](https://github.com/oomlout/oomlout_oobb_part_holder_phone_version_5) | Two-shell phone holders with print layouts and illustrated assembly instructions. | [Browse parts](https://github.com/oomlout/oomlout_oobb_part_holder_phone_version_5/tree/main/parts/) |
+| [![Tool holders](presentation/images/projects/tool-holders.png)](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5)<br>[Tool holders](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5) | Wall-mounted holders with print layouts and assembly instructions. | [Browse parts](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5/tree/main/parts/) |
+| [![Motor holders](presentation/images/projects/motor-holders.png)](https://github.com/oomlout/oomlout_oobb_part_holder_motor_version_5)<br>[Motor holders](https://github.com/oomlout/oomlout_oobb_part_holder_motor_version_5) | Mounts for TT, NEMA17 and other motors. | [Browse parts](https://github.com/oomlout/oomlout_oobb_part_holder_motor_version_5/tree/main/parts/) |
+| [![Timing-belt storage](presentation/images/projects/timing-belt-storage.png)](https://github.com/oomlout/oomlout_oobb_part_timing_belt_storage_version_5)<br>[Timing-belt storage](https://github.com/oomlout/oomlout_oobb_part_timing_belt_storage_version_5) | Reels for organising timing belts. | [Browse parts](https://github.com/oomlout/oomlout_oobb_part_timing_belt_storage_version_5/tree/main/parts/) |
+| [![Precision screwdriver](presentation/images/projects/precision-screwdriver.png)](https://github.com/oomlout/oomlout_oobb_tool_precision_screwdriver_version_5)<br>[Precision screwdriver](https://github.com/oomlout/oomlout_oobb_tool_precision_screwdriver_version_5) | Printable precision screwdriver handles and caps. | [Browse parts](https://github.com/oomlout/oomlout_oobb_tool_precision_screwdriver_version_5/tree/main/parts/) |
+| [![Captive-nut plates](presentation/images/projects/captive-nut-plates.png)](https://github.com/oomlout/oomlout_oobb_part_plate_captive_nut_version_5)<br>[Captive-nut plates](https://github.com/oomlout/oomlout_oobb_part_plate_captive_nut_version_5) | Mounting plates with captured nuts. | [Browse parts](https://github.com/oomlout/oomlout_oobb_part_plate_captive_nut_version_5/tree/main/parts/) |
 
 The refreshed catalogues use text-only navigation. Follow the size or variant choices to a canonical part folder containing its README, metadata, CAD and available printable files. Width and height may be OOBB grid units rather than millimetres; use the selected project's dimensions and print instructions.
 
 ### Using the generator
 
 The [generator and component guide](README_GENERATOR.md) covers installation, the component library, preview generation, documentation commands and the current development setup. Start with its [component reference](README_GENERATOR.md#component-reference) when choosing shapes, holes or fastener cutouts.
-
-### Local projects
-
-These projects are present in the development workspace and do not yet have verified public pages with downloadable content. Open the [local project locations](README_GENERATOR.md#local-projects) for their folder names and status.
-
-| Project | Example shown |
-| --- | --- |
-| [Phone holders](../oomlout_oobb_part_holder_phone_version_5/README.md) | Two-shell holders for iPhone 6, 6s, 6s Plus and 11. The sibling catalogue includes print layouts, illustrated assembly instructions and offline A4 booklets. |
-| [![Blue needle-nose pliers in a wall-mounted OOBB holder](presentation/images/projects/tool-holders.png)](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5#readme)<br>[Tool holders](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5#readme) | The project README illustrates two-piece wall assembly and tool loading, including 10 mm and 13 mm spanners. [Print booklets (PDF)](presentation/tool-holders/README.md) · [OOMP tools](https://github.com/oomlout/oomp_tool_version_5). |
-| [![AI-generated CAD preview: TT motor holder](presentation/images/projects/motor-holders.png)](README_GENERATOR.md#local-projects)<br>Motor holders | Printed TT motor-holder assembly. |
-| [![AI-generated CAD preview: timing-belt storage reel](presentation/images/projects/timing-belt-storage.png)](README_GENERATOR.md#local-projects)<br>Timing-belt storage | GT2 belt storage reel. |
-| [![AI-generated CAD preview: precision screwdriver bit lock](presentation/images/projects/precision-screwdriver.png)](README_GENERATOR.md#local-projects)<br>Precision screwdriver | Version-one bit-lock component. |
-| [![AI-generated CAD preview: captive-nut plate](presentation/images/projects/captive-nut-plates.png)](README_GENERATOR.md#local-projects)<br>Captive-nut plates | 3 by 3 M6 plate base. |
 
 ## Parts
 
