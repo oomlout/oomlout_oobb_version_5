@@ -1,16 +1,16 @@
 # One OOBB design per print plate
 
-For new printer-file builds, use [the main and per-design workflow](PRINT_PROJECTS.md). It uses this nine-plate scheme and the MakerWorld fields below in both `output/main/` and `parts/<id>/`. The `output/project_summary/` examples below describe existing summary-only projects.
+Use the combined printer files and `plates.yaml` in `output/main/` as the project summary. Follow the [main and per-design workflow](PRINT_PROJECTS.md) when also generating printer files in `parts/<id>/`.
 
 A project summary lets someone choose a design in their slicer and print the parts needed to build one copy. Use the active catalogue in its stable build order. Give each plate a distinct name including size and variant. Keep tools, example loads, assembly poses and hardware references out of the print inventory.
 
-Publish up to nine plates per file in `output/project_summary/`. Name the files `working.3mf`, `working_2.3mf`, `working_3.3mf` and so on. Preserve catalogue order and restart the slicer plate numbers at 1 in each file. Generate `plates.yaml` beside the files, grouping the local and catalogue plate numbers, part IDs, plate names, source STL paths relative to the repository root, printed piece counts and construction notes under their filename.
+Publish up to nine plates per file in `output/main/`. Name the files `working.3mf`, `working_2.3mf`, `working_3.3mf` and so on. Preserve catalogue order and restart the slicer plate numbers at 1 in each file. Generate `plates.yaml` beside the files, grouping the local and catalogue plate numbers, part IDs, plate names, source STL paths relative to the repository root, printed piece counts and construction notes under their filename.
 
 ## Add a builder to another project
 
 Use [project_summary.py](scripts/project_summary.py) with its sibling [editable-object writer](scripts/p1s_print_kit.py). The writer uses Python, NumPy, Pillow and PyYAML. The example also uses trimesh. Put the base checkout's `presentation/scripts` on the Python path, or vendor the two modules together. Start with a version-controlled Bambu 3MF for the intended printer. Only its project settings are reused. The writer uses filament slot 1, respects rectangular bed dimensions, exclusion areas and height, and produces fresh previews from the actual geometry.
 
-Define a project-specific `working_project_summary.py` that reads the canonical print inventory and passes each plate with its source STL paths, construction notes and ordered list of printable pieces. For example:
+Let `working_3mf.py` own the summary when it builds the full print catalogue. For a summary-only project, a small adapter can pass its canonical print inventory directly to `publish_summary`, which defaults to `output/main/`.
 
 ```python
 from pathlib import Path
@@ -29,7 +29,6 @@ for part_id in (root / "parts_source/catalogue.txt").read_text().splitlines():
 publish_summary(
     plates=plates,
     template=root / "source_file/default.3mf",
-    folder=root / "output/project_summary",
     title="OOBB parts",
     repo_root=root,
 )
@@ -43,9 +42,9 @@ Run the builder after the full STL export. A filtered build should leave the com
 
 ### MakerWorld draft data
 
-Every new OOBB project that publishes a project summary must include the top-level `makerworld` mapping in its generated `output/project_summary/plates.yaml`. Use the shared `publish_summary` writer so each rebuild includes the listing fields and one print-profile entry per generated 3MF. Projects that vendor the writer should copy the current version when adopting this format.
+Every new OOBB project that publishes a project summary must include the top-level `makerworld` mapping in its generated `output/main/plates.yaml`. Use the shared `publish_summary` writer so each rebuild includes the listing fields and one print-profile entry per generated 3MF. Projects that vendor the writer should copy the current version when adopting this format.
 
-Read the `makerworld` mapping in `output/project_summary/plates.yaml` to prepare a listing. Edit project-specific defaults in `working_makerworld.yaml` at the project root and rerun the summary builder. The OOBB default upload type is `Original`; override `design_type` for a remix and supply its `original_model_url`. Set the publication license per project. Keep source credits for the description separate from the remix URL.
+Read the `makerworld` mapping in `output/main/plates.yaml` to prepare a listing. Edit project-specific defaults in `working_makerworld.yaml` at the project root and rerun the summary builder. The OOBB default upload type is `Original`. Override `design_type` for a remix and supply its `original_model_url`. Set the publication license per project. Keep source credits for the description separate from the remix URL.
 
 Leave `category` null until the external category picker supplies its selection. The YAML links to the [MakerWorld category browser](https://makerworld.com/en/3d-models) and a [public snapshot of category labels and IDs](https://github.com/iamdjem/modelprep/blob/main/deploy/src/data/makerworld-categories.json). Treat the live options as authoritative.
 
@@ -65,7 +64,7 @@ The field mapping describes choices, text and file-derived values for a draft co
 Open the intended print profiles in Bambu Studio. Check plate names, quantities, orientation, filament and bed clearance. Slice every plate using the embedded defaults, inspect slicer warnings and confirm that there is one G-code result per plate. For example:
 
 ```powershell
-& "C:/Program Files/Bambu Studio/bambu-studio.exe" --slice 0 --outputdir <temporary-output-directory> output/project_summary/working.3mf
+& "C:/Program Files/Bambu Studio/bambu-studio.exe" --slice 0 --outputdir <temporary-output-directory> output/main/working.3mf
 ```
 
-The holder catalogue uses 54 repeated-half designs, six two-body layouts, three bit blocks and one stand. Its 64 plates and 124 printable objects occupy eight files. The first seven each contain nine plates. Catalogue plate 64 becomes plate 1 in `working_8.3mf`.
+The tool-holder catalogue is a worked example. Its 70 plates and 133 printable objects occupy eight files. The first seven each contain nine plates. Catalogue plate 64 becomes plate 1 in `working_8.3mf`.

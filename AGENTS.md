@@ -7,7 +7,7 @@ Use this file when adding or updating outputs in an OOBB project. Start in the t
 | Project overview, catalogue, CAD images or manufacturing files | Root README, `parts/<id>/` and `navigation_oobb/` | [Catalogue and README](#catalogue-and-readme) |
 | Illustrated instructions, inventory, PDF or HTML | `parts/<id>/assembly/` and the part or version README | [Assembly book](#assembly-book) |
 | Editable printer files for the repository and each design | `output/main/` and `parts/<id>/`, each with `working.3mf` and `plates.yaml` | [Printer files](#printer-files) |
-| A combined P1S kit for one part, or a MakerWorld project summary | `parts/<kit-id>/working.3mf` or `output/project_summary/` | [Kit and project summary](#kit-and-project-summary) |
+| A combined P1S kit for one part, or a MakerWorld project summary | `parts/<kit-id>/working.3mf` or `output/main/plates.yaml` and the adjacent 3MFs | [Kit and project summary](#kit-and-project-summary) |
 
 ## Find the source and the build command
 
@@ -39,9 +39,9 @@ For a version-five catalogue refresh, use directory discovery, compact READMEs, 
    | Immediately before the back cover | Draw only the padding specified by the planner. Call `draw_workshop_page` for each spacer. Alternate **Build notes** (9 mm rules) and **Sketches** (5 mm dots), starting with notes. The back cover completes a multiple of four pages. |
 
 4. Put repeated quantities such as `x4` 1 mm beyond the thumbnail's lower-right edge. Omit `x1`. Only purchased items get the compact `oom.lt/a/{md5_6_alpha}` link. Match the hardware specification to the OOMP record and retain identity provenance. Record redirect verification separately from code generation.
-5. Generate `assembly_instructions.pdf`, `assembly_instructions.html`, `parts.csv`, `assembly_manifest.json`, panel and page PNGs, `contact_sheet.png` and `validation.json` under the version's `assembly/` folder. Embed images of the PDF pages and their hardware link regions in the offline viewer. Derive its initial page from the first `instructions` record. Preserve the 2 × 2 grid on narrow screens with zoom and pan. [Viewer template](presentation/templates/assembly_page_viewer.html)
+5. Generate `assembly_instructions.pdf`, `assembly_instructions.html`, `parts.csv`, `assembly_manifest.json`, panel and page PNGs, `contact_sheet.png` and `validation.json` under the version's `assembly/` folder. Embed images of the PDF pages and their hardware link regions in the offline viewer. Open on page 1, the front cover. Preserve the 2 × 2 grid on narrow screens with zoom and pan. [Viewer template](presentation/templates/assembly_page_viewer.html)
 
-**Check the book.** Reconcile inventory and cumulative steps against the BOM. Inspect every rendered page at reading size for clipping, readable labels and receiving parts visible in the CAD. Open the offline HTML at desktop and phone widths. It should open on steps 1–4, go back to Parts, and advance one PDF page at a time. Check the page order, count and hardware links in both formats.
+**Check the book.** Reconcile inventory and cumulative steps against the BOM. Inspect every rendered page at reading size for clipping, readable labels and receiving parts visible in the CAD. Open the viewer at desktop and phone widths. It should open on the front cover and advance through details and Parts before the first instruction page. Check the page order, count and hardware links in both formats.
 
 **Worked example.** In the sibling `oomlout_oobb_part_motor_gearbox_cycloidal_version_5`, `gearbox_native/book/booklet.py` connects the shared helpers. With current production geometry, `python working.py --assembly-only` rebuilds the instructions. The V11 20:1 example has 19 operations, Parts on page 3, the finished assembly on page 9, notes and sketches on pages 10–11, and the back cover on page 12. Use the full project build after a geometry change.
 
@@ -60,7 +60,7 @@ For a version-five catalogue refresh, use directory discovery, compact READMEs, 
 ## Kit and project summary
 
 - **Combined editable P1S kit.** Generate `parts/<kit-id>/working.3mf` with one selectable object per physical piece. Preserve aligned multipart labels. For the V9 rotary divider, use black for the inner roller and bearing frame, teal for shells, insert and spacers, and yellow for clamps. Validate object, part and plate records in a temporary archive before replacement. Sync references in the instructions, thumbnails and manifests and slice the delivery file. The writer's manual filament-edit test is already complete. [Kit workflow](presentation/P1S_PRINT_KITS.md) · [Editable-copy writer and validator](presentation/scripts/p1s_print_kit.py)
-- **Project summary and MakerWorld draft.** Use the summary writer for `output/project_summary/`. Give each complete printable design a named plate. Group up to nine plates per file. Generate the local `plates.yaml` with numbers, source STLs, print notes and draft listing fields. [Project summary workflow](presentation/PROJECT_SUMMARY.md)
+- **Project summary and MakerWorld draft.** Use the combined printer project in `output/main/` as the project summary. Give each complete printable design a named plate and group up to nine plates per file. Keep the draft listing in the `makerworld` mapping of `output/main/plates.yaml`. [Project summary workflow](presentation/PROJECT_SUMMARY.md)
 
 ## Handoff
 

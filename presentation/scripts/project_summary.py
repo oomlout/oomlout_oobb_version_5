@@ -259,10 +259,10 @@ def write_summary(*, plates, template, output, title):
     print(f"{output}: {len(plates)} plates, {serial} editable pieces", flush=True)
 
 
-def publish_summary(*, plates, template, folder, title, repo_root):
+def publish_summary(*, plates, template, title, repo_root, folder=None):
     """Write numbered nine-plate projects and their source inventory."""
-    folder = Path(folder)
     root = Path(repo_root).resolve()
+    folder = root / "output/main" if folder is None else Path(folder)
     if not plates or len({p.name for p in plates}) != len(plates):
         raise ValueError("Supply a nonempty catalogue with unique plate names")
     folder.mkdir(parents=True, exist_ok=True)

@@ -8,6 +8,8 @@ An OOBB printer file is an editable Bambu Studio project for a named printer and
 | `parts/<full-part-id>/working.3mf` | The plates for that design alone, beside the production STL and part README. Apply the same nine-plate limit and filenames within this folder. |
 | `plates.yaml` beside each set | Human-readable description, printer, nozzle, material, assigned colours, MakerWorld draft, filenames and hashes. Each plate lists its local and collection numbers, full ID, source STL paths and hashes, object names, filament slots, quantities and print notes. A successful slice adds the slicer version and per-plate results. |
 
+Use `output/main/` for the combined print project and the project summary. The `makerworld` mapping in its `plates.yaml` supplies the draft listing. [Project summary workflow](PROJECT_SUMMARY.md)
+
 Give each design one complete named plate when it fits. For a larger kit, supply additional named plates with the same part ID in build order. Local plate numbering starts at 1 in every file. Each physical copy has its own selectable object at its production orientation, seated on Z=0. Include the printable assembly BOM. Keep bearings, tools, fit samples, obsolete versions and alternative builds out of that BOM unless explicitly selected as designs.
 
 ## Adopt the writer

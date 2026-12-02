@@ -7,7 +7,7 @@ import unittest
 import trimesh
 import yaml
 
-from project_summary import SummaryPlate
+from project_summary import SummaryPlate, publish_summary
 from print_projects import publish_print_projects
 
 
@@ -76,3 +76,16 @@ class PrintProjectTests(unittest.TestCase):
                     SummaryPlate("beta", "Replacement", [("Cube", cube)], ["cube.stl"], "Print one cube.")
                 ], **settings)
             self.assertEqual(kit.read_bytes(), b"existing part kit")
+
+    def test_standalone_summary_defaults_to_main(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            template = Path(__file__).resolve().parents[1] / "templates/p1s-default.3mf"
+            cube = trimesh.creation.box(extents=(8, 8, 8))
+            cube.export(root / "cube.stl")
+            plate = SummaryPlate("cube", "Cube", [("Cube", cube)], ["cube.stl"], "Print one cube.")
+            publish_summary(plates=[plate], template=template, title="Test catalogue", repo_root=root)
+            main = root / "output/main"
+            self.assertTrue((main / "working.3mf").is_file())
+            index = yaml.safe_load((main / "plates.yaml").read_bytes())
+            self.assertEqual(index["makerworld"]["print_profiles"][0]["file"], "working.3mf")

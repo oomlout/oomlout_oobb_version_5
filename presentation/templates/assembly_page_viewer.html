@@ -31,8 +31,6 @@ function fromHash(){
         index=data.slides.findIndex(s=>s.steps.includes(step));
         if(index<0&&step===data.step_count+1)index=data.slides.findIndex(s=>s.kind==='summary');
     }
-    if(index<0)index=data.slides.findIndex(s=>s.kind==='instructions'&&s.steps.includes(1));
-    if(index<0)index=data.slides.findIndex(s=>s.id===data.start);
     show(Math.max(0,index),false);
 }
 previous.onclick=()=>show(current-1);next.onclick=()=>show(current+1);jump.onchange=()=>show(data.slides.findIndex(s=>s.id===jump.value));window.addEventListener('hashchange',fromHash);

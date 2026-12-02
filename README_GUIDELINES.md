@@ -20,7 +20,7 @@ Link project, version and part names and CAD examples to their folders so GitHub
 
 For a catalogue with illustrated guides, give Assembly one short introductory sentence and a table with the part folder, hosted viewer and printable PDF for each guided layout. End the section at the last row. Put preparation, numbered steps, illustrations and fit notes in each part or version README.
 
-The primary HTML assembly link opens the four-step landscape A4 page viewer, initially showing steps 1-4. Its pages must match the PDF. Keep individual panel images available from the detailed written instructions; do not make a one-step slideshow the primary assembly link.
+The primary HTML assembly link opens the landscape A4 viewer on page 1, the front cover. Its pages must match the PDF. Keep the four-step grid on instruction pages and provide individual panel images from the detailed written instructions.
 
 When the project publishes editable printer files, generate a **3D Print** heading in the root README before Assembly. Link the combined project directory `output/main/`, the available numbered 3MFs and the adjacent `plates.yaml`. Store each design's 3MFs and `plates.yaml` alongside its STL and README in `parts/<id>/`. Link those files from the part README.
 
