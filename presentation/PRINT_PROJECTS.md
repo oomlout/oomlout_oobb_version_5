@@ -5,7 +5,7 @@ An OOBB printer file is an editable Bambu Studio project for a named printer and
 | Location | Contents |
 | --- | --- |
 | `output/main/working.3mf` | The first nine plates, in active catalogue order. Continue with `working_2.3mf`, `working_3.3mf` and so on. |
-| `output/<full-part-id>_main/working.3mf` | The plates for that design alone. Apply the same nine-plate limit and filenames within this folder. |
+| `parts/<full-part-id>/working.3mf` | The plates for that design alone, beside the production STL and part README. Apply the same nine-plate limit and filenames within this folder. |
 | `plates.yaml` beside each set | Human-readable description, printer, nozzle, material, assigned colours, MakerWorld draft, filenames and hashes. Each plate lists its local and collection numbers, full ID, source STL paths and hashes, object names, filament slots, quantities and print notes. A successful slice adds the slicer version and per-plate results. |
 
 Give each design one complete named plate when it fits. For a larger kit, supply additional named plates with the same part ID in build order. Local plate numbering starts at 1 in every file. Each physical copy has its own selectable object at its production orientation, seated on Z=0. Include the printable assembly BOM. Keep bearings, tools, fit samples, obsolete versions and alternative builds out of that BOM unless explicitly selected as designs.
@@ -29,9 +29,9 @@ Give each design one complete named plate when it fits. For a larger kit, supply
 
 4. Use the default row/column placement for simple pieces. With a reviewed production print layout, split the STL into its physical solids, keep their original coordinates, and set `keep_layout=True`. The writer centres the whole layout, checks bed margins, exclusion zones and overlapping footprints, and allows a disc to occupy a real opening. Projects with aligned multi-material inlays should retain their multipart object writer and validation. The standard adapter handles one mesh and filament per physical piece.
 
-5. Call `working_3mf.main()` after successful STL export in the normal make-all path. Pass a filter through to the adapter on partial builds. A filtered run updates only the selected design folders. A full run stages every file and index before updating the collection, and retires generated volumes for removed designs.
+5. Call `working_3mf.main()` after successful STL export in the normal make-all path. A filtered run updates the selected part folders. A full run stages every file and index before updating the collection and retires generated volumes for removed designs. On migration, the publisher retires files identified by the old per-design index and carries forward slice records when the archive hashes match. If a part already has its own editable kit, use its existing writer and connect that kit to the catalogue workflow.
 
-6. Slice the actual delivery files before release. The command checks each saved object, assigned plate and G-code result, then records the results against the file hashes in `plates.yaml`. Set `BAMBU_STUDIO_EXE` if the desktop slicer is outside its usual location. Link the main project and per-design files from the generated READMEs.
+6. Slice the actual delivery files before release. The command checks each saved object, assigned plate and G-code result, then records the results against the file hashes in `plates.yaml`. Set `BAMBU_STUDIO_EXE` if the desktop slicer is outside its usual location. Generate a **3D Print** section in the root README with the `output/main/` location, numbered 3MFs and plate descriptions. Explain the per-design folder rule and link each design's files from its own README.
 
    ```powershell
    python working_3mf.py --slice

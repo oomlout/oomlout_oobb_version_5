@@ -34,20 +34,45 @@ class PrintProjectTests(unittest.TestCase):
             self.assertEqual(index["files"][1]["plates"][0]["plate"], 1)
             self.assertEqual(index["files"][1]["plates"][0]["catalogue_plate"], 10)
             self.assertEqual(index["makerworld"]["filaments"][0]["slot"], 2)
-            self.assertEqual(len(yaml.safe_load((out/"alpha_main/plates.yaml").read_bytes())["files"]), 2)
+            part = root / "parts" / "alpha"
+            self.assertEqual(len(yaml.safe_load((part/"plates.yaml").read_bytes())["files"]), 2)
             publish_print_projects(plates=plates, **settings)
             self.assertEqual(main.read_bytes(), original)
+
+            # First rebuild from the former per-design directory.
+            legacy = out / "alpha_main"
+            part.rename(legacy)
+            index_path = legacy / "plates.yaml"
+            index = yaml.safe_load(index_path.read_bytes())
+            index["slice_validation"] = [{"sha256": f["sha256"]} for f in index["files"]]
+            index_path.write_text(yaml.safe_dump(index))
+            (legacy/"local.txt").write_text("user notes")
+            publish_print_projects(plates=plates[:10], full_catalogue=False, **settings)
+            self.assertEqual(yaml.safe_load((part/"plates.yaml").read_bytes())["slice_validation"],
+                             index["slice_validation"])
+            self.assertFalse((legacy/"plates.yaml").exists())
+            self.assertFalse((legacy/"working.3mf").exists())
+            self.assertEqual((legacy/"local.txt").read_text(), "user notes")
+
             publish_print_projects(plates=plates[:1], full_catalogue=False, **settings)
             self.assertEqual(main.read_bytes(), original)
-            self.assertFalse((out/"alpha_main/working_2.3mf").exists())
+            self.assertFalse((part/"working_2.3mf").exists())
             plates[-1].source_stls = ["missing.stl"]
             with self.assertRaises(ValueError):
                 publish_print_projects(plates=plates, **settings)
             self.assertEqual(main.read_bytes(), original)
-            self.assertFalse((out/"alpha_main/working_2.3mf").exists())
-            keep = out/"beta_main/local.txt"
+            self.assertFalse((part/"working_2.3mf").exists())
+            keep = root/"parts/beta/local.txt"
             keep.write_text("user notes")
             publish_print_projects(plates=plates[:1], **settings)
             self.assertEqual(keep.read_text(), "user notes")
-            self.assertFalse((out/"beta_main/working.3mf").exists())
+            self.assertFalse((root/"parts/beta/working.3mf").exists())
             self.assertFalse((out/"main/working_2.3mf").exists())
+
+            kit = root/"parts/beta/working.3mf"
+            kit.write_bytes(b"existing part kit")
+            with self.assertRaises(FileExistsError):
+                publish_print_projects(plates=plates[1:2] + [
+                    SummaryPlate("beta", "Replacement", [("Cube", cube)], ["cube.stl"], "Print one cube.")
+                ], **settings)
+            self.assertEqual(kit.read_bytes(), b"existing part kit")
