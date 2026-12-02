@@ -124,7 +124,7 @@ documentation and a clean Git worktree. Its animation frames, release bundles,
 native version families and Git history need explicit retention decisions.
 
 Do not route either project through the flat-plate template unchanged. The general
-principles of canonical assets and text-only navigation still apply, but assembly
+principles of canonical assets and navigation with printable STLs at part leaves still apply, but assembly
 inventories, print transforms and mechanical versions require their own review.
 
 The base `oomlout_oobb_version_5` is the shared library and guidance repository,

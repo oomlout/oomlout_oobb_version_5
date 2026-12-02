@@ -19,7 +19,7 @@ For multipart assembly books, [ASSEMBLY_INSTRUCTIONS_GUIDE.md](../ASSEMBLY_INSTR
 
 For multipart assembly project landing pages, the [README guidelines](../README_GUIDELINES.md) take precedence: lead with the description, credit and AI notice, then show a versions table with browser-viewable HTML assembly instructions. Keep detailed parts and assembly text in each version's README.
 
-For compact OOBB part catalogues, apply the specific [catalogue refresh rules](CATALOGUE_REFRESH.md): keep the four sections and AI notices, show one representative example, link discovery and part choices to directories, and omit full catalogue/file/download tables. Store each finished catalogue render once beside its canonical mesh and reference it from navigation. These catalogue rules refine the general assembly-package image and download layout below; retain real hardware and assembly documentation for multipart projects.
+For catalogue landing pages, show the workshop photo first when supplied, credit related projects in its caption, and retain one CAD example linked to its part folder. Credit any external tool-model catalogue. In Assembly, introduce the guides in one sentence and finish with the folder, hosted viewer and PDF table. Apply the numbered-step style below to the individual part or version README. See the [catalogue refresh rules](CATALOGUE_REFRESH.md).
 
 Use the project title followed by the AI notice and exactly four level-two headings, in this order:
 

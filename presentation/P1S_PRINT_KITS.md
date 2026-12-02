@@ -1,5 +1,7 @@
 # P1S print kits
 
+For a catalogue where each design gets its own plate, use the [project summary workflow](PROJECT_SUMMARY.md). It groups up to nine plates per numbered 3MF and indexes their source STLs in `plates.yaml`.
+
 Publish one combined editable kit as `parts/<kit-id>/working.3mf`. Regeneration may overwrite the existing `working.3mf`; validate a temporary archive before replacing it. Use this canonical filename in the generator, README, assembly instructions and downloadable print pack. Keep individual catalogue STLs in their original folders. Give each a concise part README linking to its own geometry and to the kit. The kit README owns the quantities, illustrated assembly, PDF and standalone HTML viewer. Link both the kit name and its thumbnail on the project landing page to the kit README. Link the editable 3MF beside the print files.
 
 ## Start from the base project

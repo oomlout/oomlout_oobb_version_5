@@ -51,10 +51,10 @@ generator has been migrated by publishing this document.
 | Area | Required result |
 | --- | --- |
 | Canonical files | One active folder per full OOMP ID under `parts/` |
-| Root README | Short introduction, one representative image, one discovery entry; no full catalogue or file table |
+| Root README | Short introduction, workshop photo when supplied, representative CAD example, one discovery entry; no full catalogue or file table |
 | Discovery | Relative directory links; skip the initial chain of single-child categories |
 | Category selection | Natural numeric ordering; terminal choices open the canonical part folder |
-| Navigation leaf | Exactly `README.md` and `oomp_id.txt`; no copied CAD, YAML, SVG or image files |
+| Navigation leaf | `README.md`, `oomp_id.txt` and the canonical printable STL for printable parts |
 | Part README | Four sections, useful dimensions, full ID, rendered image, complete metadata; no generated download inventory |
 | Images | Actual production geometry in the OOBB studio style, saved once beside the corresponding mesh |
 | Build code | Repeatable full build, reliable explicit filtering, checked failures, docs generated after outputs finish |
@@ -99,6 +99,8 @@ paragraph, adjusted only if the user's project-specific instruction requires it:
 
 > This is an entirely AI-generated coding project. The generated outputs are included and usually work, but the main purpose of publishing it is to give others a starting point for modifying the project with their own AI tools.
 
+When supplied, lead with a resized workshop photo linked to the original and credit related designs in its caption. Link the external tool-model repository when used.
+
 Show one named representative part using its canonical image path. Link its name
 to its directory. Do not embed the same large image repeatedly in every section.
 
@@ -109,7 +111,7 @@ commands. Put long implementation notes, QA records and migration logs in
 
 Parts explains the available alternatives and any actually verified hardware
 requirements. It is not a row for every printable option. Assembly is short for
-a single-piece part; multipart holders retain real assembly instructions.
+a single-piece part. For a catalogue with guided assemblies, use one sentence and a table of part folders, hosted HTML viewers and PDFs. End the section at the table and keep the illustrated steps in the part READMEs.
 Do not invent assembly steps to fill a template.
 
 Do not generate a complete part index, every OOMP ID, filenames, file sizes,
@@ -126,7 +128,7 @@ Use the same four headings and notices. Include:
 4. A small table of decision-making metadata: dimensions with units, variant,
    bearing designation, angle, belt profile or other fields appropriate to the family.
 5. All original part metadata in a collapsed `<details>` block, serialized as YAML.
-6. The complete written assembly sequence and available step illustrations under Assembly, together with retained hand-written technical notes. Guide links from other catalogue pages should open this README. List the HTML viewer and printable booklet as additional formats.
+6. The complete written assembly sequence and available step illustrations under Assembly, together with retained hand-written technical notes. Guide links from other catalogue pages should open the part folder. List the HTML viewer and printable booklet as additional formats.
 
 No `### Downloads` inventory or `File | Bytes` table. Say which variant is for
 printing when that distinction exists; the files themselves remain browsable in
@@ -180,6 +182,7 @@ navigation_oobb/
       <depth>/
         README.md
         oomp_id.txt
+        3dpr.stl                 # use the canonical printable filename
 presentation/
   README.md
   catalogue.json
@@ -242,7 +245,8 @@ Each navigation leaf contains only:
 - `README.md`: useful part details, image reference, full OOMP ID and canonical
   directory link. It may reuse the canonical page's generated body with relative
   links recalculated for the deeper location.
-- `oomp_id.txt`: the complete part ID followed by a newline; no abbreviation or URL.
+- `oomp_id.txt` containing the complete part ID followed by a newline.
+- For a printable part, a byte-for-byte copy of its primary production STL under its canonical filename. Generate this copy from the successful export during make_all.
 
 Keep these leaves even though normal terminal category links bypass them. They
 support manual folder traversal and retain the user's requested ID text files.
@@ -280,7 +284,7 @@ Do not substitute a pilot size for a later explicitly requested full rebuild.
    with their original relative path and a migration report.
 4. Review navigation-only CAD variants or notes for inclusion in canonical parts.
    Do not silently discard or overwrite a unique working variant.
-5. Generate the complete new text navigation in a staging directory.
+5. Generate the complete new navigation tree in a staging directory.
 6. Validate IDs, taxonomy collisions, relative links and all generated content.
 7. Replace only the generated navigation namespace after validation succeeds.
 
@@ -325,7 +329,7 @@ Avoid leaving a hand-edited README that the next build will overwrite.
 
 | Problem to inspect | Expected repair | Evidence |
 | --- | --- | --- |
-| Navigation uses `xcopy`, `copytree` or full-folder mirroring | Replace the active implementation and all callers with text-only generation | Full build creates no nontext navigation assets |
+| Navigation uses `xcopy`, `copytree` or full-folder mirroring | Replace the active implementation and all callers with targeted leaf publication | Each printable leaf contains exactly one STL matching the canonical export |
 | Make-all silently selects a pilot | Default to the approved full active set; keep an explicit filter | Expected IDs generated; filtered run leaves other parts unchanged |
 | Filters reach only one backend | Propagate the same selection through population, actions, SCAD, native CAD, SVG and renders | Controlled entry-point test and one real filtered build |
 | Population/actions run asynchronously | Wait for metadata and geometry to finish before consumers start | No stale/missing outputs or read/write races |
@@ -437,7 +441,7 @@ remain usable. A forced rebuild refreshes renders after driver/lighting changes.
    variants as applicable. Resolve framing/description problems before the batch.
 7. Regenerate all approved active records and all selected variants.
 8. Render finished meshes, assemble final sheets and write provenance.
-9. Generate canonical/root READMEs and text-only navigation after publication of
+9. Generate canonical/root READMEs and navigation with printable meshes after publication of
    CAD and images. Do not finish with an earlier metadata-only navigation pass.
 10. Run the audits and focused regression checks below; visually review contact
     sheets of all variants and full-size representative extremes.
@@ -465,8 +469,8 @@ The completion record must establish:
 - Discovery/category/part links target directories, not `README.md` files.
 - Terminal category choices target canonical `parts/<id>/` directories.
 - The initial discovery link is computed from actual branching, not hard-coded.
-- Every leaf has exactly two files; `oomp_id.txt` matches the canonical full ID.
-- Navigation contains no copied CAD, image, YAML, archive or binary files.
+- Every leaf has a README and an `oomp_id.txt` matching the canonical full ID.
+- Printable leaves also contain the primary STL. Verify its name and hash against the canonical mesh. These are the only leaf files.
 - Root/part READMEs have the four headings, notices and preserved manual content.
 - No full-catalogue table or generated file-size/download inventory has returned.
 - Full metadata remains available in each canonical/leaf detail page.
@@ -493,6 +497,7 @@ The plate repository uses these attributes to preserve exact artifact hashes:
 ```gitattributes
 /parts/** -text whitespace=cr-at-eol
 /navigation_oobb/** text eol=lf
+/navigation_oobb/**/*.stl binary
 /presentation/scripts/render_catalogue.py -text whitespace=cr-at-eol
 ```
 
@@ -512,7 +517,7 @@ The report separates:
 | Measurement | Meaning |
 | --- | --- |
 | Canonical parts | Published CAD, metadata, README and image bytes |
-| Navigation | Text-only tree bytes and file count |
+| Navigation | Tree bytes and file count, including printable STL copies |
 | Other published files | Source, code, docs, manifests and essential examples |
 | Git data | Logical bytes under the actual Git directory |
 | Clean clone total | New checked-out tree plus its Git data |

@@ -13,9 +13,10 @@ import math
 def describe():
     variables = []
     variables.append({"name": "belt_profile", "type": "string", "default": "gt2", "description": "gt2 (2 mm pitch) or htd5m (5 mm pitch)."})
-    variables.append({"name": "number_of_teeth", "type": "number", "default": 60, "description": "Integer tooth count, at least 16."})
+    variables.append({"name": "number_of_teeth", "type": "number", "default": 60, "description": "Integer tooth count, minimum 16 GT2 or 8 HTD5M, subject to bore and root clearance."})
     variables.append({"name": "depth", "type": "number", "default": 6, "description": "Nominal belt width, not assembled thickness."})
-    variables.append({"name": "style", "type": "string", "default": "basic", "description": "basic, idler_bearing_606, mechanical_coupling_underneath, mechanical_coupling_recessed."})
+    variables.append({"name": "style", "type": "string", "default": "basic", "description": "basic, idler_bearing_606, mechanical_coupling_underneath, mechanical_coupling_recessed, split_grub, or extended_hub."})
+    variables.append({"name": "shaft_bore", "type": "number", "default": 5, "description": "Nominal 5 or 6 mm shaft for the split grub or extended hub. Bore includes 0.25 mm diametral allowance."})
     variables.append({"name": "layout", "type": "string", "default": "print", "description": "print, assembled, exploded, lower, upper, section."})
     variables.append({"name": "coupler", "type": "dict", "default": {}, "description": "Flange dimensions copied from the OOMP mechanical coupler CSV."})
     variables.append({"name": "coupler_mount_rotation", "type": "number", "default": 45, "description": "Diagonal flange bolt pattern, leaving the orthogonal grub-screw access paths clear."})
@@ -80,7 +81,7 @@ def get_oobb_hole_layout(values):
             return "joining_fastener"
         if any(math.dist(position, mount) < radius + values["mounting_head_radius"] + web for mount in values["mounting_positions"]):
             return "coupler_fastener"
-        if values["allen_key_access_diameter"] and radius_name != "m6":
+        if values["allen_key_access_diameter"] and (radius_name != "m6" or values["style"] == "split_grub"):
             port_clearance = values["allen_key_access_diameter"] / 2 + radius + web
             if position[0] >= 0 and abs(position[1]) < port_clearance:
                 return "allen_key_window"
@@ -120,12 +121,12 @@ def dimensions(**kwargs):
     belt_profile = kwargs.get("belt_profile", "gt2")
     if belt_profile not in ["gt2", "htd5m"]:
         raise ValueError(f"Unknown timing pulley belt profile: {belt_profile}")
-    teeth = number("number_of_teeth", kwargs.get("number_of_teeth", 60), 16)
+    teeth = number("number_of_teeth", kwargs.get("number_of_teeth", 60), 8 if belt_profile == "htd5m" else 16)
     if int(teeth) != teeth:
         raise ValueError("number_of_teeth must be an integer")
     depth = number("depth", kwargs.get("depth", 6), 6)
     style = kwargs.get("style", "basic")
-    styles = ["basic", "idler_bearing_606", "mechanical_coupling_underneath", "mechanical_coupling_recessed"]
+    styles = ["basic", "idler_bearing_606", "mechanical_coupling_underneath", "mechanical_coupling_recessed", "split_grub", "extended_hub"]
     if style not in styles:
         raise ValueError(f"Unknown timing pulley style: {style}")
     layout = kwargs.get("layout", "print")
@@ -135,7 +136,9 @@ def dimensions(**kwargs):
     belt_clearance = number("belt_clearance", kwargs.get("belt_clearance", 0.5))
     flange_depth = number("flange_depth", kwargs.get("flange_depth", 1), positive=True)
     flange_extension = number("flange_extension", kwargs.get("flange_extension", 1), positive=True)
-    minimum_web = number("minimum_web", kwargs.get("minimum_web", 1), positive=True)
+    # The 16T GT2 core has 0.814 mm of radial material around a 6.25 mm bore.
+    thin_core = style == "extended_hub" and belt_profile == "gt2" and teeth == 16 and kwargs.get("shaft_bore") == 6
+    minimum_web = number("minimum_web", kwargs.get("minimum_web", 0.8 if thin_core else 1), positive=True)
     radial_clearance = number("bearing_radial_clearance", kwargs.get("bearing_radial_clearance", 0.15))
     axial_clearance = number("bearing_axial_clearance", kwargs.get("bearing_axial_clearance", 0.2))
     coupler_clearance = number("coupler_radial_clearance", kwargs.get("coupler_radial_clearance", 0.2))
@@ -183,6 +186,33 @@ def dimensions(**kwargs):
     split_z = 0
     coupler_mount_rotation = 0
     shared_joining_fasteners = style == "mechanical_coupling_recessed"
+    lock = {}
+    if style in ("split_grub", "extended_hub"):
+        bore = number("shaft_bore", kwargs.get("shaft_bore", 5))
+        if bore not in (5, 6):
+            raise ValueError("Shaft locks take a 5 or 6 mm shaft")
+        shaft_diameter = bore + 0.25
+        split = True
+        nut_radius = oobb.gv("nut_radius_m3", "3dpr")
+        nut_depth = oobb.gv("nut_depth_m3", "3dpr")
+        nut_x = bore / 2 + 3.25
+        if nut_x - nut_depth / 2 - shaft_diameter / 2 < minimum_web:
+            raise ValueError("Insufficient wall between nut pocket and shaft bore")
+        lock.update(shaft_bore=bore, nut_x=nut_x, nut_depth=nut_depth)
+        if style == "split_grub":
+            if nut_radius * math.cos(math.pi / 6) + minimum_web > total_depth / 2:
+                raise ValueError("Insufficient cover over the split M3 nut pocket")
+            centre_keepout = math.hypot(nut_x + nut_depth / 2, nut_radius)
+            access_diameter = 3.6
+        else:
+            hub_radius = bore / 2 + 11
+            centre_keepout = hub_radius
+            lock.update(hub_radius=hub_radius, hub_height=12, screw_z=top + 6,
+                        head_seat_x=bore / 2 + 10 - 0.65)
+        # The hub is above the outer flange. Only the shaft crosses the teeth.
+        core_radius = shaft_diameter / 2 if style == "extended_hub" else centre_keepout
+        if core_radius + minimum_web > root_radius:
+            raise ValueError("Shaft lock leaves insufficient material at the tooth roots")
 
     if style == "idler_bearing_606":
         split = True
@@ -263,11 +293,12 @@ def dimensions(**kwargs):
                 split_z = coupler_flange_top
 
     head_radius = max(oobb.gv("screw_countersunk_radius_m3", "3dpr"), oobb.gv("nut_radius_m3", "3dpr"))
-    if belt_profile == "htd5m" and style == "basic":
-        # HTD teeth are larger: select a clamshell by available material,
-        # rather than applying the legacy GT2 tooth-count threshold.
+    if (belt_profile == "htd5m" and style == "basic") or style == "extended_hub":
+        # Split only if a ring of joining screws fits outside the centre feature.
         required_radius = max(7.5, centre_keepout + head_radius + minimum_web)
         split = required_radius + head_radius + minimum_web <= root_radius
+        if style == "extended_hub" and not split and lock["hub_radius"] > flange_radius:
+            lock["print_hub_down"] = True
     joining_positions = []
     if shared_joining_fasteners:
         # The four coupler screws are also the four clamshell screws.
@@ -289,7 +320,7 @@ def dimensions(**kwargs):
                     if math.dist(position, mount) < head_radius + mounting_head_radius + minimum_web:
                         raise ValueError("Clamshell and coupler fasteners overlap; use a larger pulley")
                 joining_positions.append(position)
-        elif centre_keepout + minimum_web > root_radius:
+        elif shaft_diameter / 2 + minimum_web > root_radius:
             raise ValueError("Shaft bore leaves insufficient material at the tooth roots")
 
     result = {}
@@ -308,13 +339,14 @@ def dimensions(**kwargs):
     result["belt_center"] = belt_center
     result["belt_bottom"] = belt_center - belt_depth / 2
     result["belt_top"] = belt_center + belt_depth / 2
-    result["assembled_depth"] = top - bottom
+    result["assembled_depth"] = top - bottom + lock.get("hub_height", 0)
     result["bottom"] = bottom
     result["top"] = top
     result["split"] = split
     result["split_z"] = split_z
     result["lower_half_depth"] = split_z - bottom
-    result["upper_half_depth"] = top - split_z
+    result["upper_half_depth"] = top - split_z + lock.get("hub_height", 0)
+    result.update(lock)
     result["joining_positions"] = joining_positions
     result["joining_rotation"] = joining_rotation
     result["joining_head_radius"] = head_radius
@@ -428,7 +460,35 @@ def _assembled(parameters):
         access_radius = values["allen_key_access_diameter"] / 2
         append("oobb_cylinder", "negative", radius=access_radius, depth=values["flange_radius"] + 2, zz="bottom", pos=[0, 0, values["allen_key_access_z"]], rot=[0, 90, 0])
 
-    append("oobb_hole", "negative", radius=values["shaft_diameter"] / 2, depth=values["top"] - values["bottom"] + 2, pos=[0, 0, values["bottom"] - 1])
+    if values["style"] == "split_grub":
+        # Local hex vertices point along Y, leaving flat faces above and below.
+        append("oobb_nut", "negative", radius_name="m3", zz="middle", depth=values["nut_depth"],
+               pos=[values["nut_x"], 0, values["split_z"]], rot=[90, 0, 90])
+        append("cylinder", "negative", r=values["allen_key_access_diameter"] / 2,
+               h=values["flange_radius"] + 1, pos=[0, 0, values["split_z"]], rot=[0, 90, 0])
+    elif values["style"] == "extended_hub":
+        z = values["screw_z"]
+        append("oobb_cylinder", "positive", radius=values["hub_radius"], depth=values["hub_height"],
+               zz="bottom", pos=[0, 0, values["top"]])
+        # Local +X points upwards. The top-loading slot guides both nut flats.
+        append("oobb_nut", "negative", radius_name="m3", zz="middle", depth=values["nut_depth"],
+               pos=[values["nut_x"], 0, z], rot=[0, -90, 0])
+        # A small lead-in avoids coincident faces where the slot meets the hex.
+        slot_width = math.sqrt(3) * oobb.gv("nut_radius_m3", "3dpr") + 0.08
+        slot_depth = values["nut_depth"] + 0.08
+        append("cube", "negative", size=[slot_depth, slot_width, values["hub_height"]],
+               pos=[values["nut_x"] - slot_depth / 2, -slot_width / 2, z])
+        # A 90-degree seat, recessed to leave 0.65 mm of screw travel after shaft contact.
+        seat_x = values["head_seat_x"]
+        head_r = oobb.gv("screw_countersunk_radius_m3", "3dpr")
+        shank_r = oobb.gv("hole_radius_m3", "3dpr")
+        append("cylinder", "negative", r=shank_r, h=seat_x, pos=[0, 0, z], rot=[0, 90, 0])
+        append("cylinder", "negative", r1=shank_r, r2=head_r, h=head_r - shank_r,
+               pos=[seat_x - head_r + shank_r, 0, z], rot=[0, 90, 0])
+        append("cylinder", "negative", r=head_r, h=values["hub_radius"] - seat_x + 1,
+               pos=[seat_x, 0, z], rot=[0, 90, 0])
+
+    append("oobb_hole", "negative", radius=values["shaft_diameter"] / 2, depth=values["assembled_depth"] + 2, pos=[0, 0, values["bottom"] - 1])
 
     for hole in values["oobb_hole_positions"]:
         append("oobb_hole", "negative", radius_name=hole["radius_name"], depth=values["top"] - values["bottom"] + 2, pos=[hole["position"][0], hole["position"][1], values["bottom"] - 1])
@@ -487,7 +547,12 @@ def action(**kwargs):
         result = objects
     elif layout == "section":
         result = objects
-        result.extend(oobb.oobb_easy(shape="cube", type="negative", size=[span, span * 2, span * 2], pos=[0, -span, -span]))
+        if values["style"] in ("split_grub", "extended_hub"):
+            result.extend(oobb.oobb_easy(shape="cube", type="negative", size=[span * 2, span, span * 2], pos=[-span, -span, -span]))
+        else:
+            result.extend(oobb.oobb_easy(shape="cube", type="negative", size=[span, span * 2, span * 2], pos=[0, -span, -span]))
+    elif layout == "print" and values.get("print_hub_down"):
+        result = [group(objects, pos=[0, 0, values["top"] + values["hub_height"]], rot=[180, 0, 0])]
     elif not values["split"]:
         result = [group(objects, pos=[0, 0, -values["bottom"]])]
     elif layout == "lower":

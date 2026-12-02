@@ -8,15 +8,17 @@ Include this standard message near the description:
 
 Describe any untested physical properties accurately for that project. Retain the separate notice: “AI-generated CAD images and instructions. Errors possible.” Do not claim generated files or hardware have been validated beyond the checks actually completed.
 
+When a project has a workshop photo, use a resized copy as the main image and link it to the original. Credit related designs pictured in the photo. Keep a representative CAD render linked to its part folder. When the models come from a separate repository, name and link that source, such as the [OOMP tool catalogue](https://github.com/oomlout/oomp_tool_version_5) for workshop tools.
+
 For projects with assembly instructions and multiple design versions, use a compact landing README with a versions table. Start with one row and add rows as versions become available:
 
-| Image | Version and description | Main README | HTML assembly instructions | PDF download |
+| Image | Version and description | Version folder | HTML assembly instructions | PDF download |
 | --- | --- | --- | --- | --- |
 | Linked CAD thumbnail | Version name and essential differences | Version-specific design and build notes | Hosted browser viewer | Direct PDF download |
 
-Link each project, version or part name and its thumbnail to its main README. Use the README's `#assembly` anchor when linking directly to the written instructions. Use the deployed GitHub Pages URL for the primary HTML viewer link in the landing README, part README and documentation indexes. A repository-relative HTML link opens GitHub’s file view. Reserve download links for separately labelled offline copies. Verify the Pages URL anonymously in a browser and confirm that the initial instruction page and navigation work. Keep PDF and standalone HTML downloads separately labelled. Check that the viewer serves HTML and the PDF link serves a PDF.
+Link project, version and part names and CAD examples to their folders so GitHub displays the files above the README. Use the deployed GitHub Pages viewer or another verified host that serves the guide as HTML. Open the public URL anonymously and check that the guide and its navigation work. Label printable PDFs and any offline downloads separately.
 
-Put preparation, numbered assembly actions, illustrations and fit notes in the main README under Assembly. For a catalogue with several guided parts, include their sequences in the project README and generate each part's sequence in its own README from the same source. For versioned builds, put the full sequence in the version README reached from the landing table. An existing `ASSEMBLY.md` can remain available for older bookmarks. Each future version must have its own appropriate README, viewer and PDF targets.
+For a catalogue with illustrated guides, give Assembly one short introductory sentence and a table with the part folder, hosted viewer and printable PDF for each guided layout. End the section at the last row. Put preparation, numbered steps, illustrations and fit notes in each part or version README.
 
 The primary HTML assembly link opens the four-step landscape A4 page viewer, initially showing steps 1-4. Its pages must match the PDF. Keep individual panel images available from the detailed written instructions; do not make a one-step slideshow the primary assembly link.
 

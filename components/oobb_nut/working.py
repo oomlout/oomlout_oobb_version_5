@@ -39,6 +39,7 @@ def describe():
     v.append({"name": 'depth', "description": 'Nut pocket depth in mm.', "type": 'number', "default": '""'})
     v.append({"name": 'overhang', "description": 'Add overhang support geometry.', "type": 'bool', "default": False})
     v.append({"name": 'clearance', "description": 'Clearance extension sides.', "type": 'string', "default": '""'})
+    v.append({"name": 'clearance_side_length', "description": 'Length of the across-flats loading slot along local +X for clearance=side.', "type": 'number', "default": 20})
     v.append({"name": 'hole', "description": 'Include a through-hole below the nut.', "type": 'bool', "default": False})
     v.append({"name": 'extra_clearance', "description": 'Extra mm added to side clearance height.', "type": 'number', "default": 0})
     v.append({"name": 'mode', "description": 'Render modes: laser, 3dpr, true.', "type": 'list', "default": '["laser","3dpr","true"]'})
@@ -153,6 +154,13 @@ def action(**kwargs):
             if "right" in clearance:                
                 pos1[0] += -wid/2
                 p4["pos"] = pos1
+                return_value.append(oobb.oobb_easy(**p4))
+            if "side" in clearance:
+                # The hexagon has vertices on X. Guide the flats, parallel to X.
+                across_flats = 3 ** 0.5 * r
+                length = kwargs.get("clearance_side_length", 20)
+                p4["size"] = [length, across_flats, dep]
+                p4["pos"] = [0, -across_flats / 2, p2["pos"][2]]
                 return_value.append(oobb.oobb_easy(**p4))
 
 

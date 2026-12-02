@@ -36,6 +36,7 @@ def describe():
     v.append({"name": 'width', "description": 'Width in OOBB grid units.', "type": 'number', "default": 1})
     v.append({"name": 'height', "description": 'Height in OOBB grid units.', "type": 'number', "default": 1})
     v.append({"name": 'depth', "description": 'Plate thickness in mm.', "type": 'number', "default": 3})
+    v.append({"name": 'r', "description": 'Plan corner radius in mm, limited by the plate dimensions by default.', "type": 'number', "default": 7})
     v.append({"name": 'zz', "description": 'Z anchor: bottom, top, middle.', "type": 'string', "default": '"bottom"'})
     v.append({"name": 'extra_mm', "description": 'Adds 1/15 to size for clearance fit.', "type": 'bool', "default": False})
     v.append({"name": 'holes', "description": 'Include OOBB hole pattern.', "type": 'bool', "default": False})
@@ -97,6 +98,7 @@ def action(**kwargs):
     else:
         p3 = copy.deepcopy(kwargs)
         p3["shape"] = "rounded_rectangle"
+        p3.setdefault("r", min(7, width_mm / 2, height_mm / 2))
         p3["width_mm"] = width_mm
         p3["height_mm"] = height_mm
         p3["size"] = [ width_mm, height_mm, depth_mm]

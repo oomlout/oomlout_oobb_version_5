@@ -184,13 +184,13 @@
       "project": "oomlout_oobb_part_holder_tool_version_5",
       "source_path": "parts/oobb_part_holder_tool_pliers_needle_nose_130mm_1_place_5x5x12/3dpr_presentation.png",
       "source_url": null,
-      "source_sha256": "0712d30b9e4b9bee790448c00954a57b7101f46b98eb298faf4c3019c1419820",
+      "source_sha256": "7811a0c604240f1cf832bf00d72c3aa40d0757fb85464552b1e4f5cf86792df0",
       "source_dimensions": [
         1280,
         724
       ],
       "thumbnail": "tool-holders.png",
-      "thumbnail_sha256": "766051260e8556981cfd606618f53722d47c40436209c0fa54b745e15ae7b850",
+      "thumbnail_sha256": "ec9914e0cc9b3c7563b1f5e8e575b00fe9cdb884c0dd7ede355f27715b882195",
       "thumbnail_dimensions": [
         280,
         210

@@ -35,7 +35,7 @@ def describe():
     v.append({"name": 'pos', "description": '3-element [x,y,z] position.', "type": 'list', "default": '[0,0,0]'})
     v.append({"name": 'type', "description": 'Geometry type: p/positive or n/negative.', "type": 'string', "default": 'p'})
     v.append({"name": 'size', "description": 'Overall [x,y,z] dimensions in mm.', "type": 'list', "default": '[20,10,5]'})
-    v.append({"name": 'radius', "description": 'Corner radius of the base shape.', "type": 'number', "default": 5})
+    v.append({"name": 'radius', "description": 'Plan radius in mm; default limited by the shorter side.', "type": 'number', "default": 7})
     v.append({"name": 'radius_rounded', "description": 'Rounding radius for top/bottom edges.', "type": 'number', "default": 2.5})
     v.append({"name": 'radius_top', "description": 'Optional top-edge radius; 0 leaves it square. Omitted uses radius_rounded.', "type": 'number', "default": None})
     v.append({"name": 'radius_bottom', "description": 'Optional bottom-edge radius; 0 leaves it square. Omitted uses radius_rounded.', "type": 'number', "default": None})
@@ -60,7 +60,7 @@ def _independent_edges(**kwargs):
     import math
     import opsc
     size = list(kwargs.get("size", [20, 10, 5]))
-    radius = kwargs.get("radius", 5)
+    radius = kwargs.get("radius", min(7, min(size[:2]) / 2))
     default = kwargs.get("radius_rounded", 2.5)
     top = kwargs.get("radius_top")
     bottom = kwargs.get("radius_bottom")
@@ -105,9 +105,9 @@ def action(**kwargs):
     pos = kwargs.get("pos", [0, 0, 0])
     #rot = kwargs.get("rot",[0,0,0])
     rot = [0,0,0]
-    radius = kwargs.get("radius", 5)
     radius_rounded = kwargs.get("radius_rounded", 2.5)
     size = kwargs.get("size", [20, 10, 5])
+    radius = kwargs.setdefault("radius", min(7, min(size[:2]) / 2))
     wid = size[0]
     hei = size[1]
     dep = size[2]

@@ -12,7 +12,7 @@ For presentation colours, assembly views and exploded diagrams, see the [OOBB re
 
 For catalogue renders and linked parts tables, add this folder to PATH and run `oobb-present` from a breakout part folder, or `oobb-present --all` from its repository root. See the [catalogue presentation workflow](presentation/CATALOGUE.md).
 
-For the newer compact OOBB catalogue style, use the [catalogue refresh standard](presentation/CATALOGUE_REFRESH.md): folder links, text-only navigation, canonical studio renders, generator repairs and validated regeneration. The [project rollout notes](presentation/CATALOGUE_REFRESH_PROJECTS.md) identify the first targets; the [Git reset procedure](presentation/CATALOGUE_HISTORY_RESET.md) covers an authorized clean-history restart. These are implementation instructions; the existing `oobb-present` adapter has not yet been converted to this style.
+For the newer compact OOBB catalogue style, use the [catalogue refresh standard](presentation/CATALOGUE_REFRESH.md): folder links, printable STLs in navigation leaves, canonical studio renders, generator repairs and validated regeneration. The [project rollout notes](presentation/CATALOGUE_REFRESH_PROJECTS.md) identify the first targets; the [Git reset procedure](presentation/CATALOGUE_HISTORY_RESET.md) covers an authorized clean-history restart. These are implementation instructions; the existing `oobb-present` adapter has not yet been converted to this style.
 
 This is a development checkout of the OOBB generator. It contains the Python/OpenSCAD tooling, component definitions, dimensional data, generated previews, and migration scaffolding used to build and document OOBB geometry.
 
@@ -146,7 +146,7 @@ Checked on 14 November 2026. These folders are siblings of this repository in th
 
 | Project | Folder beside this checkout | Availability |
 | --- | --- | --- |
-| [Tool holders](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5#readme) | `oomlout_oobb_part_holder_tool_version_5/` | Link the project name and thumbnail to the main README. The [Assembly section](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5#assembly) contains the four illustrated sequences. [Print booklets (PDF)](presentation/tool-holders/README.md). |
+| [Tool holders](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5#readme) | `oomlout_oobb_part_holder_tool_version_5/` | Link the project name and thumbnail to the main README. The [Assembly section](https://github.com/oomlout/oomlout_oobb_part_holder_tool_version_5#assembly) links to each guided holder folder, hosted viewer and print booklet. [Print booklets (PDF)](presentation/tool-holders/README.md). |
 | Motor holders | `oomlout_oobb_part_holder_motor_version_5/` | Local TT, servo and NEMA work; no Git remote configured. |
 | Timing-belt storage | `oomlout_oobb_part_timing_belt_storage_version_5/` | Local storage-reel catalogue; no Git remote configured. |
 | Precision screwdriver | `oomlout_oobb_tool_precision_screwdriver_version_5/` | Local components, fit samples and assembly notes; no Git remote configured. |
