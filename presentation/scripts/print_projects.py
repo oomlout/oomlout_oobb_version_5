@@ -16,6 +16,7 @@ from filelock import FileLock
 import yaml
 
 from project_summary import publish_summary
+from print_project_readmes import catalogue_readme
 
 
 FORMAT = "oobb-print-projects-v1"
@@ -101,6 +102,14 @@ def publish_print_projects(*, plates, template, repo_root, title, description=No
         for name in sets:
             dest = root / name
             dest.mkdir(parents=True, exist_ok=True)
+            if name == main:
+                readme = dest / "README.md"
+                existing = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+                catalogue_data = yaml.safe_load((stage / name / "plates.yaml").read_bytes())
+                (stage / name / readme.name).write_text(
+                    catalogue_readme(catalogue_data, folder=dest, repo_root=root, existing=existing),
+                    encoding="utf-8", newline="\n",
+                )
             for src in sorted((stage/name).iterdir(), key=lambda p: p.name == "plates.yaml"):
                 target = dest / src.name
                 if (name != main and VOLUME.fullmatch(target.name) and target.exists()
@@ -206,4 +215,13 @@ def slice_print_projects(indexes, *, executable=None):
             current["slice_validation"] = checks
             revised = Path(tmp) / "plates.yaml"
             revised.write_text(yaml.safe_dump(current, sort_keys=False, allow_unicode=True), encoding="utf-8")
+            if current["scope"] == "catalogue":
+                readme = index.with_name("README.md")
+                existing = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+                updated = Path(tmp) / readme.name
+                updated.write_text(
+                    catalogue_readme(current, folder=readme.parent, repo_root=index.parents[2], existing=existing),
+                    encoding="utf-8", newline="\n",
+                )
+                updated.replace(readme)
             revised.replace(index)

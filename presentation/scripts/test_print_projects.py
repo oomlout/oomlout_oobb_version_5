@@ -9,6 +9,7 @@ import yaml
 
 from project_summary import SummaryPlate, publish_summary
 from print_projects import publish_print_projects
+from print_project_readmes import update_print_links
 
 
 class PrintProjectTests(unittest.TestCase):
@@ -34,17 +35,28 @@ class PrintProjectTests(unittest.TestCase):
             self.assertEqual(index["files"][1]["plates"][0]["plate"], 1)
             self.assertEqual(index["files"][1]["plates"][0]["catalogue_plate"], 10)
             self.assertEqual(index["makerworld"]["filaments"][0]["slot"], 2)
+            readme = main.with_name("README.md")
+            text = readme.read_text(encoding="utf-8")
+            self.assertIn("[working_2.3mf](working_2.3mf) | 1 | 10 |", text)
+            self.assertIn("[cube.stl](../../cube.stl)", text)
+            self.assertIn("## MakerWorld draft", text)
+            readme.write_text("Project notes.\n\n" + text, encoding="utf-8")
             part = root / "parts" / "alpha"
             self.assertEqual(len(yaml.safe_load((part/"plates.yaml").read_bytes())["files"]), 2)
             publish_print_projects(plates=plates, **settings)
             self.assertEqual(main.read_bytes(), original)
+            self.assertEqual(readme.read_text(encoding="utf-8"), "Project notes.\n\n" + text)
 
             # First rebuild from the former per-design directory.
             legacy = out / "alpha_main"
             part.rename(legacy)
             index_path = legacy / "plates.yaml"
             index = yaml.safe_load(index_path.read_bytes())
-            index["slice_validation"] = [{"sha256": f["sha256"]} for f in index["files"]]
+            index["slice_validation"] = [
+                dict(file=f["file"], sha256=f["sha256"], slicer="Test slicer",
+                     plates=[dict(warnings="") for p in f["plates"]])
+                for f in index["files"]
+            ]
             index_path.write_text(yaml.safe_dump(index))
             (legacy/"local.txt").write_text("user notes")
             publish_print_projects(plates=plates[:10], full_catalogue=False, **settings)
@@ -53,6 +65,18 @@ class PrintProjectTests(unittest.TestCase):
             self.assertFalse((legacy/"plates.yaml").exists())
             self.assertFalse((legacy/"working.3mf").exists())
             self.assertEqual((legacy/"local.txt").read_text(), "user notes")
+
+            part_readme = part / "README.md"
+            part_readme.write_text("# Test design\n\n## Details\n\nDesign note.\n\n## Assembly\n\nFit the cube.\n",
+                                   encoding="utf-8")
+            update_print_links(root, [part/"plates.yaml"])
+            text = part_readme.read_text(encoding="utf-8")
+            self.assertLess(text.index("## Parts"), text.index("### Print plates"))
+            self.assertLess(text.index("### Print plates"), text.index("## Assembly"))
+            self.assertIn("Design note.", text)
+            self.assertIn("Fit the cube.", text)
+            update_print_links(root, [part/"plates.yaml"])
+            self.assertEqual(part_readme.read_text(encoding="utf-8"), text)
 
             publish_print_projects(plates=plates[:1], full_catalogue=False, **settings)
             self.assertEqual(main.read_bytes(), original)
@@ -87,5 +111,6 @@ class PrintProjectTests(unittest.TestCase):
             publish_summary(plates=[plate], template=template, title="Test catalogue", repo_root=root)
             main = root / "output/main"
             self.assertTrue((main / "working.3mf").is_file())
+            self.assertIn("## Plates by file", (main / "README.md").read_text(encoding="utf-8"))
             index = yaml.safe_load((main / "plates.yaml").read_bytes())
             self.assertEqual(index["makerworld"]["print_profiles"][0]["file"], "working.3mf")

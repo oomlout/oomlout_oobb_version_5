@@ -1,6 +1,6 @@
 # One OOBB design per print plate
 
-Use the combined printer files and `plates.yaml` in `output/main/` as the project summary. Follow the [main and per-design workflow](PRINT_PROJECTS.md) when also generating printer files in `parts/<id>/`.
+Use the combined printer files and `plates.yaml` in `output/main/` as the project summary. Generate `output/main/README.md` from the same index for people browsing the project. Follow the [main and per-design workflow](PRINT_PROJECTS.md) when also generating printer files in `parts/<id>/`.
 
 A project summary lets someone choose a design in their slicer and print the parts needed to build one copy. Use the active catalogue in its stable build order. Give each plate a distinct name including size and variant. Keep tools, example loads, assembly poses and hardware references out of the print inventory.
 
@@ -8,7 +8,7 @@ Publish up to nine plates per file in `output/main/`. Name the files `working.3m
 
 ## Add a builder to another project
 
-Use [project_summary.py](scripts/project_summary.py) with its sibling [editable-object writer](scripts/p1s_print_kit.py). The writer uses Python, NumPy, Pillow and PyYAML. The example also uses trimesh. Put the base checkout's `presentation/scripts` on the Python path, or vendor the two modules together. Start with a version-controlled Bambu 3MF for the intended printer. Only its project settings are reused. The writer uses filament slot 1, respects rectangular bed dimensions, exclusion areas and height, and produces fresh previews from the actual geometry.
+Use [project_summary.py](scripts/project_summary.py) with its sibling [editable-object writer](scripts/p1s_print_kit.py) and [README renderer](scripts/print_project_readmes.py). The writer uses Python, NumPy, Pillow and PyYAML. The example also uses trimesh. Put the base checkout's `presentation/scripts` on the Python path, or vendor the helpers together. Start with a version-controlled Bambu 3MF for the intended printer. The writer reuses its project settings. It defaults to filament slot 1, respects rectangular bed dimensions, exclusion areas and height, and produces fresh previews from the actual geometry.
 
 Let `working_3mf.py` own the summary when it builds the full print catalogue. For a summary-only project, a small adapter can pass its canonical print inventory directly to `publish_summary`, which defaults to `output/main/`.
 

@@ -22,7 +22,7 @@ For a catalogue with illustrated guides, give Assembly one short introductory se
 
 The primary HTML assembly link opens the landscape A4 viewer on page 1, the front cover. Its pages must match the PDF. Keep the four-step grid on instruction pages and provide individual panel images from the detailed written instructions.
 
-When the project publishes editable printer files, generate a **3D Print** heading in the root README before Assembly. Link the combined project directory `output/main/`, the available numbered 3MFs and the adjacent `plates.yaml`. Store each design's 3MFs and `plates.yaml` alongside its STL and README in `parts/<id>/`. Link those files from the part README.
+When the project publishes editable printer files, generate a **3D Print** heading in the root README before Assembly. Link the combined project directory and its readable `output/main/README.md`, generated from `output/main/plates.yaml`. Store each design's 3MFs and `plates.yaml` alongside its STL and README in `parts/<id>/`. In **Parts**, show the design's plate numbers, download links, piece counts, filament, printer settings, source STLs and print notes. Use the shared README renderer so the displayed data and YAML agree.
 
 Define descriptions, credits and version rows in the project's populate code and generate the landing README through the usual populate → working_oomp → working_scad progression. Changes must survive regeneration. This version-index layout takes precedence over the older four-section landing layout for multipart assembly projects; individual part catalogues retain their catalogue conventions. Store graphics and instructions inside each version's parts directory.
 

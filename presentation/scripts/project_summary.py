@@ -298,6 +298,15 @@ def publish_summary(*, plates, template, title, repo_root, folder=None):
         index["makerworld"] = makerworld_listing(root, template, title, volumes)
         index_file = stage / "plates.yaml"
         index_file.write_text(yaml.safe_dump(index, sort_keys=False, allow_unicode=True), encoding="utf-8")
+        if folder.resolve() == root / "output/main":
+            from print_project_readmes import catalogue_readme
+
+            readme = folder / "README.md"
+            existing = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+            rendered = stage / readme.name
+            rendered.write_text(catalogue_readme(index, folder=folder, repo_root=root, existing=existing),
+                                encoding="utf-8", newline="\n")
+            rendered.replace(readme)
         expected = {volume["file"] for volume in volumes}
         for name in sorted(expected):
             (stage / name).replace(folder / name)

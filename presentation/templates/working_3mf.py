@@ -8,6 +8,7 @@ import trimesh
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "components/print_profiles"))
 from print_projects import publish_print_projects, slice_print_projects
+from print_project_readmes import update_print_links
 from project_summary import SummaryPlate
 
 
@@ -37,6 +38,7 @@ def main(**kwargs):
     )
     if kwargs["slice_profiles"]:
         slice_print_projects(indexes)
+    update_print_links(ROOT, indexes)
 
 
 if __name__ == "__main__":

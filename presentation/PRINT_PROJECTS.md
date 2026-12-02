@@ -7,6 +7,7 @@ An OOBB printer file is an editable Bambu Studio project for a named printer and
 | `output/main/working.3mf` | The first nine plates, in active catalogue order. Continue with `working_2.3mf`, `working_3.3mf` and so on. |
 | `parts/<full-part-id>/working.3mf` | The plates for that design alone, beside the production STL and part README. Apply the same nine-plate limit and filenames within this folder. |
 | `plates.yaml` beside each set | Human-readable description, printer, nozzle, material, assigned colours, MakerWorld draft, filenames and hashes. Each plate lists its local and collection numbers, full ID, source STL paths and hashes, object names, filament slots, quantities and print notes. A successful slice adds the slicer version and per-plate results. |
+| `output/main/README.md` | A readable plate table with downloads, local plate numbers, design links, sources, printer settings, slice status and the MakerWorld draft, generated from the index. |
 
 Use `output/main/` for the combined print project and the project summary. The `makerworld` mapping in its `plates.yaml` supplies the draft listing. [Project summary workflow](PROJECT_SUMMARY.md)
 
@@ -20,7 +21,7 @@ Give each design one complete named plate when it fits. For a larger kit, supply
    python presentation/scripts/adopt_print_projects.py C:/path/to/project
    ```
 
-2. In the destination, install the Python dependencies and open `working_3mf.py`. For a single-solid catalogue with `parts_source/catalogue.txt` and `parts/<id>/3dpr.stl`, the starter runs directly. Otherwise replace the catalogue reader and plate definition with the project's populate order and printable BOM. Keep the three writer modules together. On a later adoption, `--update-tools` refreshes the helpers and preserves the project's adapter and printer template.
+2. In the destination, install the Python dependencies and open `working_3mf.py`. For a single-solid catalogue with `parts_source/catalogue.txt` and `parts/<id>/3dpr.stl`, the starter runs directly. Otherwise replace the catalogue reader and plate definition with the project's populate order and printable BOM. Keep the vendored writer and README modules together. On a later adoption, `--update-tools` refreshes the helpers and preserves the project's adapter and printer template.
 
    ```powershell
    python -m pip install -r components/print_profiles/requirements.txt
@@ -33,7 +34,7 @@ Give each design one complete named plate when it fits. For a larger kit, supply
 
 5. Call `working_3mf.main()` after successful STL export in the normal make-all path. A filtered run updates the selected part folders. A full run stages every file and index before updating the collection and retires generated volumes for removed designs. On migration, the publisher retires files identified by the old per-design index and carries forward slice records when the archive hashes match. If a part already has its own editable kit, use its existing writer and connect that kit to the catalogue workflow.
 
-6. Slice the actual delivery files before release. The command checks each saved object, assigned plate and G-code result, then records the results against the file hashes in `plates.yaml`. Set `BAMBU_STUDIO_EXE` if the desktop slicer is outside its usual location. Generate a **3D Print** section in the root README with the `output/main/` location, numbered 3MFs and plate descriptions. Explain the per-design folder rule and link each design's files from its own README.
+6. Slice the actual delivery files before release. The command checks each saved object, assigned plate and G-code result, then records the results against the file hashes in `plates.yaml`. Set `BAMBU_STUDIO_EXE` if the desktop slicer is outside its usual location. Link the combined README from the root README's **3D Print** section. The starter uses `update_print_links()` to add a generated plate section to each existing part README under **Parts**. Projects with their own README generator can call `render_part_print_summary(part_folder, readme_folder, repo_root)` in that section. [Shared README renderer](scripts/print_project_readmes.py)
 
    ```powershell
    python working_3mf.py --slice
