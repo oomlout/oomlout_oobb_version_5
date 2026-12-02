@@ -28,10 +28,26 @@ def dimensions(**kwargs):
     for axis, h in zip(('width', 'height'), half):
         span = 2 * (h + HEAD_RADIUS) + max(0, k.get(f'breakout_pcb_{axis}_extra', 0))
         result.append(max(3, math.ceil((span - 1e-9) / PITCH) + 1))
+    if k.get('wire_adapter', False):
+        # Place the wire attachment beside the PCB. Its outer M3 holes are
+        # 15 mm from the centre, so reserve their radius and a small web to
+        # every board standoff before selecting the next grid station.
+        cross_axis = 0 if k.get('breakout_pcb_width', 49) <= k.get('breakout_pcb_height', 38) else 1
+        shift = abs(k.get('shift_wire_hole_x' if cross_axis == 0 else 'shift_wire_hole_y', 0))
+        clearance = half[cross_axis] + max(PITCH + 1.8, 6 + shift) + 0.5
+        result[cross_axis] = max(result[cross_axis], math.ceil(clearance / (PITCH / 2) + 3))
     return tuple(result)
 
 
-def adapter_positions(width, height):
+def adapter_positions(width, height, portrait=None):
+    if portrait is not None:
+        cross = ((width if portrait else height) - 3) * PITCH / 2
+        length = height if portrait else width
+        along = (length - 3) * PITCH / 2
+        offsets = [-along, along] if length >= 6 else [along]
+        if portrait:
+            return [(cross, offset, True) for offset in offsets]
+        return [(offset, cross, False) for offset in offsets]
     x = 0 if width % 2 else PITCH / 2
     y = 0 if height % 2 else PITCH / 2
     if width >= height:
@@ -56,10 +72,10 @@ def plan(**kwargs):
         bounds = [min(bounds[0], x-radius-1.5), max(bounds[1], x+radius+1.5),
                   min(bounds[2], y-radius-1.5), max(bounds[3], y+radius+1.5)]
     # Keep all 44 mm wire-holder attachment footprints when trimming margins.
-    adapters = adapter_positions(width, height) if k.get('wire_adapter', False) else []
+    portrait = pcb[0] <= pcb[1]  # Square boards: short sides are +/-Y; long side is +X.
+    adapters = adapter_positions(width, height, portrait) if k.get('wire_adapter', False) else []
     for x, y, _ in adapters:
         bounds = [min(bounds[0], x-22), max(bounds[1], x+22), min(bounds[2], y-22), max(bounds[3], y+22)]
-    portrait = pcb[0] <= pcb[1]  # Square boards: short sides are +/-Y; long side is +X.
     edges = ('left', 'right', 'bottom', 'top') if variant == 'full_wrap' else (
         ('bottom', 'top') if portrait else ('left', 'right')) if variant == 'short_sides' else (
         ('right',) if portrait else ('top',))
@@ -100,6 +116,15 @@ def plan(**kwargs):
 def audit(layout, kwargs):
     bounds, pcb = layout['bounds_mm'], layout['pcb_mm']
     points = layout['m6_centres_mm']
+    for x, y, rotated in layout['adapter_positions']:
+        cutters = [(x + kwargs.get('shift_wire_hole_x', 0), y + kwargs.get('shift_wire_hole_y', 0), 6)]
+        for dx in (-PITCH / 2, PITCH / 2):
+            for dy in (-PITCH, PITCH):
+                u, v = (-dy, dx) if rotated else (dx, dy)
+                cutters.append((x + u, y + v, 1.8))
+        for sx, sy, radius in supports(kwargs):
+            if any(math.hypot(sx - u, sy - v) < radius + cutter + 0.49 for u, v, cutter in cutters):
+                raise ValueError('Wire attachment intersects a PCB support')
     if len(points) < 2:
         raise ValueError('Each layout requires at least two M6 mounting stations')
     for x, y in points:
