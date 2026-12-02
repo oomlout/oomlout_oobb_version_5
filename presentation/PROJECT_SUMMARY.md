@@ -46,7 +46,7 @@ Every new OOBB project that publishes a project summary must include the top-lev
 
 Read the `makerworld` mapping in `output/main/plates.yaml` to prepare a listing. Edit project-specific defaults in `working_makerworld.yaml` at the project root and rerun the summary builder. The OOBB default upload type is `Original`. Override `design_type` for a remix and supply its `original_model_url`. Set the publication license per project. Keep source credits for the description separate from the remix URL.
 
-Leave `category` null until the external category picker supplies its selection. The YAML links to the [MakerWorld category browser](https://makerworld.com/en/3d-models) and a [public snapshot of category labels and IDs](https://github.com/iamdjem/modelprep/blob/main/deploy/src/data/makerworld-categories.json). Treat the live options as authoritative.
+Add `category` when the external category picker supplies its selection. The generated draft omits unset fields. Keep the draft in `output/main/plates.yaml`. Per-design indexes use `print_setup` for printer and filament settings. [MakerWorld category browser](https://makerworld.com/en/3d-models) · [Public snapshot of category labels and IDs](https://github.com/iamdjem/modelprep/blob/main/deploy/src/data/makerworld-categories.json)
 
 | Draft field | How to use it |
 | --- | --- |
@@ -57,7 +57,7 @@ Leave `category` null until the external category picker supplies its selection.
 | Profile name and description | Use the editable text supplied for that specific 3MF. Resolve its filename relative to `plates.yaml`. |
 | Assembly and hardware | Use the supplied description text and linked guides. Additional parts or illustrated guide attachments can be added separately. |
 
-The field mapping describes choices, text and file-derived values for a draft consumer. See the [firsthand upload walkthrough](https://note.com/yuri_lilium_log/n/n0f30423f197a?hl=en) and [documented web flow](https://github.com/iamdjem/modelprep/blob/main/backend/docs/makerworld-web-flow.md). The live uploader can change its labels or controls.
+The live uploader can change its labels or controls. [Firsthand upload walkthrough](https://note.com/yuri_lilium_log/n/n0f30423f197a?hl=en) · [Documented web flow](https://github.com/iamdjem/modelprep/blob/main/backend/docs/makerworld-web-flow.md)
 
 ### Slice the files
 

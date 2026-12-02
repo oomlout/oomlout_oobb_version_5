@@ -76,13 +76,15 @@ def publish_print_projects(*, plates, template, repo_root, title, description=No
             folder = stage / name
             catalogue = name == main
             heading = title if catalogue else (records[0].name if len(records) == 1 else records[0].part_id)
-            publish_summary(plates=records, template=template, folder=folder, title=heading, repo_root=root)
+            publish_summary(plates=records, template=template, folder=folder, title=heading, repo_root=root,
+                            include_listing=catalogue)
             index = folder / "plates.yaml"
             data = yaml.safe_load(index.read_bytes())
             data.update(format=FORMAT, scope="catalogue" if catalogue else "part",
-                        description=(description or title) if catalogue else records[0].notes,
                         template=template.relative_to(root).as_posix(),
                         template_sha256=hashlib.sha256(template.read_bytes()).hexdigest())
+            if catalogue and description:
+                data["description"] = description
             previous = root / name / "plates.yaml"
             if catalogue:
                 old = (yaml.safe_load(previous.read_bytes()) or {}) if previous.is_file() else {}
@@ -215,13 +217,4 @@ def slice_print_projects(indexes, *, executable=None):
             current["slice_validation"] = checks
             revised = Path(tmp) / "plates.yaml"
             revised.write_text(yaml.safe_dump(current, sort_keys=False, allow_unicode=True), encoding="utf-8")
-            if current["scope"] == "catalogue":
-                readme = index.with_name("README.md")
-                existing = readme.read_text(encoding="utf-8") if readme.is_file() else ""
-                updated = Path(tmp) / readme.name
-                updated.write_text(
-                    catalogue_readme(current, folder=readme.parent, repo_root=index.parents[2], existing=existing),
-                    encoding="utf-8", newline="\n",
-                )
-                updated.replace(readme)
             revised.replace(index)
