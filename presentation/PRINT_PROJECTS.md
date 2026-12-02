@@ -1,0 +1,50 @@
+# Editable 3D printer files
+
+An OOBB printer file is an editable Bambu Studio project for a named printer and nozzle. A builder opens a named plate and prints the physical pieces for one design. The publisher writes the repository collection and its individual designs from the same ordered list of plates.
+
+| Location | Contents |
+| --- | --- |
+| `output/main/working.3mf` | The first nine plates, in active catalogue order. Continue with `working_2.3mf`, `working_3.3mf` and so on. |
+| `output/<full-part-id>_main/working.3mf` | The plates for that design alone. Apply the same nine-plate limit and filenames within this folder. |
+| `plates.yaml` beside each set | Human-readable description, printer, nozzle, material, assigned colours, MakerWorld draft, filenames and hashes. Each plate lists its local and collection numbers, full ID, source STL paths and hashes, object names, filament slots, quantities and print notes. A successful slice adds the slicer version and per-plate results. |
+
+Give each design one complete named plate when it fits. For a larger kit, supply additional named plates with the same part ID in build order. Local plate numbering starts at 1 in every file. Each physical copy has its own selectable object at its production orientation, seated on Z=0. Include the printable assembly BOM. Keep bearings, tools, fit samples, obsolete versions and alternative builds out of that BOM unless explicitly selected as designs.
+
+## Adopt the writer
+
+1. From the OOBB base checkout, install the [shared writer](scripts/print_projects.py), [editable object writer](scripts/p1s_print_kit.py), [P1S starter](templates/p1s-default.3mf) and [project adapter](templates/working_3mf.py).
+
+   ```powershell
+   python presentation/scripts/adopt_print_projects.py C:/path/to/project
+   ```
+
+2. In the destination, install the Python dependencies and open `working_3mf.py`. For a single-solid catalogue with `parts_source/catalogue.txt` and `parts/<id>/3dpr.stl`, the starter runs directly. Otherwise replace the catalogue reader and plate definition with the project's populate order and printable BOM. Keep the three writer modules together. On a later adoption, `--update-tools` refreshes the helpers and preserves the project's adapter and printer template.
+
+   ```powershell
+   python -m pip install -r components/print_profiles/requirements.txt
+   python working_3mf.py
+   ```
+
+3. Construct one `SummaryPlate` for each physical plate. Use a unique, readable `name`, the canonical `part_id`, `pieces=[(label, mesh), ...]`, repository-relative `source_stls` and short `notes`. For repeat copies give each one a label. Supply one one-based `filaments` entry per piece when assigning colours. The default is slot 1. See the [turret adapter](../../oomlout_oobb_part_turret_version_5/working_3mf.py) for a complete design split into ten editable pieces and checked against its populate BOM.
+
+4. Use the default row/column placement for simple pieces. With a reviewed production print layout, split the STL into its physical solids, keep their original coordinates, and set `keep_layout=True`. The writer centres the whole layout, checks bed margins, exclusion zones and overlapping footprints, and allows a disc to occupy a real opening. Projects with aligned multi-material inlays should retain their multipart object writer and validation. The standard adapter handles one mesh and filament per physical piece.
+
+5. Call `working_3mf.main()` after successful STL export in the normal make-all path. Pass a filter through to the adapter on partial builds. A filtered run updates only the selected design folders. A full run stages every file and index before updating the collection, and retires generated volumes for removed designs.
+
+6. Slice the actual delivery files before release. The command checks each saved object, assigned plate and G-code result, then records the results against the file hashes in `plates.yaml`. Set `BAMBU_STUDIO_EXE` if the desktop slicer is outside its usual location. Link the main project and per-design files from the generated READMEs.
+
+   ```powershell
+   python working_3mf.py --slice
+   python working_3mf.py --filter <part-id-fragment>
+   ```
+
+## Conventions taken from existing builds
+
+| Project | Reused practice |
+| --- | --- |
+| [Cycloidal gearbox](../../oomlout_oobb_part_motor_gearbox_cycloidal_version_5/working_3mf.py) | Start from the same P1S 0.4 mm template, preserve its settings bytes, assign filaments by role, verify serialized mesh sizes and transforms, and compare sliced objects with the saved project. The starter SHA-256 is `2dbe41cec9ed16e34dbe2c74a136f2b2d7bc7ec4a4ba0353d2cfd04c581c8d9e`. |
+| [Tool holders](../../oomlout_oobb_part_holder_tool_version_5/working_project_summary.py) | Build in catalogue order and distinguish repeated, paired and handed pieces using the production BOM. |
+| [Electronics](../../oomlout_oobb_electronic_version_5/working_project_summary.py) | Carry source and archive hashes, check inventory coverage, and use reviewed placements where the design needs them. |
+| [Ribbon reels](../../oomlout_oobb_part_organize_ribbon_reel_version_5/working_project_summary.py) | Put the complete build and construction notes on each named plate and slice every numbered file. |
+
+The [project summary guide](PROJECT_SUMMARY.md) covers the YAML listing fields. The [P1S kit guide](P1S_PRINT_KITS.md) covers the separate canonical kit in a part folder and multipart colour labels.

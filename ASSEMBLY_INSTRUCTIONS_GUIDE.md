@@ -1,6 +1,6 @@
 # OOBB assembly instructions guide
 
-Style version 4: an eight-page, signature-padded assembly book with four pictorial panels on each landscape A4 instruction page. This supersedes the earlier standalone sheets. The [wave-drive manual](../oomlout_oobb_part_motor_gearbox_wave_drive_version_5/parts/oobb_part_motor_gearbox_wave_drive_version_5_12_to_1_reduction/assembly/assembly_instructions.pdf) is the reference implementation.
+Use a signature-padded assembly book with four pictorial panels on each landscape A4 instruction page. The [10 mm spanner holder booklet](presentation/tool-holders/m10.pdf) demonstrates the reading order, with its printed halves and OOMP tool together on page 3. The [wave-drive manual](../oomlout_oobb_part_motor_gearbox_wave_drive_version_5/parts/oobb_part_motor_gearbox_wave_drive_version_5_12_to_1_reduction/assembly/assembly_instructions.pdf) illustrates the panel style for a multipart mechanism.
 
 ## Page and typography
 
@@ -57,9 +57,22 @@ Store everything under `parts/<configuration-id>/assembly/`: `assembly_instructi
 
 Define book text and options in `define_assembly_book()` in populate. A separate reusable `assembly_booklet.py` composes the book from the audited production inventory and rendered diagrams.
 
-Use reading order: front cover, technical project-details verso, instruction pages, a full-page boxed finished-assembly view numbered as the next step, any required blank spacer pages, boxed printed and hardware inventories, and back cover. The first instruction page is page 3. Insert blank pages immediately before the summary until the total page count is divisible by four. The summary must always be the penultimate page, and the back cover the last page.
+Use the [shared page plan](presentation/scripts/assembly_book_pages.py) when composing the PDF. Save its ordered page records in the assembly manifest and use them for the viewer, page images and validation report. The cover is page 1 and technical project details are on page 2. Put the printed-parts and OOMP inventory together on page 3 so the builder can gather everything before step 1. Instruction pages start on page 4. Follow the last instruction with the full-page, numbered finished-assembly view. Use write-in pages immediately before the back cover for the padding needed to bring the total to a multiple of four.
 
-For twelve assembly operations, the eight-page sequence is: cover; project details; steps 1-4; steps 5-8; steps 9-12; full-page step 13 showing the completed assembly; parts inventories; back cover. The spacer is genuinely blank: no page number, notice or border.
+| Page | Example with twelve assembly operations |
+| --- | --- |
+| 1 | Front cover |
+| 2 | Project details |
+| 3 | Printed parts and OOMP hardware |
+| 4 | Steps 1–4 |
+| 5 | Steps 5–8 |
+| 6 | Steps 9–12 |
+| 7 | Step 13, completed assembly |
+| 8 | Back cover |
+
+A four-operation book uses page 4 for steps 1–4 and page 5 for the completed assembly. Page 6 is **Build notes**, with 9 mm writing lines. Page 7 is **Sketches**, with a 5 mm dot grid. Both carry the project name and fields for the date and build revision. Page 8 is the back cover. With one padding page use Build notes, with three use notes, sketches, notes. A complete signature needs no extra pages.
+
+When adapting an existing composer, import `page_plan` in place of its local page-order routine. Pass the number of authored operations as `step_count`. The `parts` record is the inventory and the `summary` record is the completed view. Derive `parts_summary_page` from the one-based position of `parts` in the manifest. Check the opening roles (`cover`, `details`, `parts`, `instructions`) in the PDF review and rebuild the page images, contact sheet and viewer from that PDF.
 
 Use a print-oriented cover with a heavy perimeter rule, the solid black Oomlout symbol without lettering, a clear title, one technical subtitle and the GitHub project name. The reference title is `Wave drive`, with `{reduction}:1 reduction / NEMA 17 drive` underneath. Centre the actual assembled CAD below the header rule. The back cover contains the same symbol and border, without repeating the title and subtitle.
 
@@ -67,11 +80,13 @@ Use the unshaded vector artwork from `C:/gh/oomlout_media/logos/logo_vector_unsh
 
 Write the inner-cover details as an editable default list in populate. Review every list entry and turn it into a direct technical bullet: reduction, motor body/shaft sizes, roller size, bearing sizes, screw joints, build command and brief verification status. Remove marketing language, repeated headings and long explanations.
 
-On the penultimate page, put printed parts and purchased hardware in separate outlined boxes. Use their images, names and actual quantities, omitting x1. Add links only to hardware. Do not add a sentence stating the total printed-part count. Derive both inventories from the same production manifest, and merge identical purchased hardware by full identity across different roles. Count the complete motor once. Reconcile the combined quantities against the physical assembly inventory.
+Title page 3 **Parts**. Use the booklet’s black outer rule, heading type and running project name on both the inventory and write-in pages. Inside the inventory, give printed and purchased OOMP items separately outlined panels. Fit the panels and grid to their contents. Crop transparent margins on the source CAD thumbnails so a two-item inventory can show two large, recognizable objects and a long list can use additional rows. Keep names directly under each image, repeated quantities at its lower right and clickable codes under purchased items. Derive both panels from the same production manifest and merge identical purchased items by full identity across different roles. Count a complete motor once and reconcile the quantities against the physical assembly inventory.
 
-The full-page summary is a numbered boxed view of the finished assembly, not another parts-loading step: introduce no additional inventory and do not double-count any parts. Keep the motor visible. Its image is included in cards/step_13.png for the reference build.
+Use the [shared ReportLab sheets](presentation/scripts/assembly_book_sheets.py) in the book composer. For `parts`, call `draw_parts_page(pdf, data=data, raw=output/"render/raw")` after creating `summary_inventory`. For `spacer`, call `draw_workshop_page(pdf, data=data, page=page)` and use that record’s title in the HTML selector. A partially filled instruction page keeps its empty grid positions.
 
-The PDF contains landscape A4 logical pages in reading order, not pre-imposed printer spreads. Apply booklet imposition only once in the print workflow. The multiple-of-four padding ensures correct cover/summary placement; printer paper size and scaling still determine the folded booklet size. To preserve the full A4 instruction-page size, choose a suitable larger sheet or print the logical pages as a bound document at 100%.
+The finished-assembly page shows the result after the final operation. Draw the step number and the boxed view, keep the motor visible and count each component only at the step that introduces it. The twelve-operation example includes this view in `cards/step_13.png`.
+
+The PDF contains landscape A4 logical pages in reading order. Apply booklet imposition once in the print workflow. The multiple-of-four page count places the covers correctly. Printer paper size and scaling determine the folded booklet size. To preserve the full A4 instruction-page size, choose a suitable larger sheet or print the logical pages as a bound document at 100%.
 
 ## Review
 
@@ -81,14 +96,14 @@ Render every PDF sheet and inspect at its actual printed size. Check all four pa
 
 Written notes retain the AI-generated notice and physical validation status. The panels intentionally omit those extra words at the user's request. A digital fit check does not establish a successful physical build.
 
-![Four-panel landscape A4 instruction page](../oomlout_oobb_part_motor_gearbox_wave_drive_version_5/parts/oobb_part_motor_gearbox_wave_drive_version_5_12_to_1_reduction/assembly/pages/page_03.png)
+[![Steps 1–4 of the 10 mm spanner holder on one landscape A4 page](presentation/tool-holders/m10-steps.png)](presentation/tool-holders/m10.pdf#page=4)
 
 ## Standalone instruction viewer
 
 Use [the reusable page-viewer template](presentation/templates/assembly_page_viewer.html). Populate `__TITLE__`, `__PROJECT_URL__` and `__DATA__` from the same audited book manifest. The payload contains `slides` (page ID, label, number, kind, step numbers, image key and normalized link rectangles), embedded `images`, `start`, `layout`, `paper_mm` and `step_count`. `start` is the first instruction page; `layout` is `a4-landscape-four-step`. The KALLAX `components/kallax/assembly_viewer.py` is a working page-export adapter.
 
-Generate assembly_instructions.html beside the PDF. Embed the exact rendered PDF pages as data URIs, with inline CSS and JavaScript and no CDN dependencies. Start at the first instruction page, showing steps 1-4 together in their 2 x 2 landscape A4 layout. Navigate by whole pages, using labels such as "Steps 1-4" and "Steps 5-8". Keep the same page order, borders, typography, inventories and spacing as the PDF. Extract PDF hyperlink rectangles into clickable HTML overlays so hardware links remain usable. Printed parts have no URLs or codes.
+Generate assembly_instructions.html beside the PDF. Embed the exact rendered PDF pages as data URIs, with inline CSS and JavaScript and no CDN dependencies. Set `start` to the ID of the instruction page containing step 1. Opening the viewer shows steps 1–4 together in their 2 x 2 landscape A4 layout. Previous page opens the printed-parts and OOMP inventory. Navigate by whole pages, using labels such as "Steps 1-4" and "Steps 5-8". Keep the same page order, borders, typography, inventories and spacing as the PDF. Extract PDF hyperlink rectangles into clickable HTML overlays so hardware links remain usable. Printed parts have no URLs or codes.
 
-Provide previous/next page controls, arrow keys, touch swipes, a page selector, zoom and a user-activated full-screen button. Include cover, details, completed view and parts-list pages once in reading order. On narrow screens retain the landscape sheet and provide zoom/pan; do not reflow the four panels into single-step screens. Individual panel PNGs remain secondary assets for written instructions and close inspection. Browser printing must produce the same A4 landscape pages, with navigation hidden. Verify the initial four-step page, page ranges, keyboard navigation, endpoints, zoom, hardware links and narrow layouts in a real browser.
+Provide previous/next page controls, arrow keys, touch swipes, a page selector, zoom and a user-activated full-screen button. Include every manifest page once, including spacers. On narrow screens retain the landscape sheet and provide zoom/pan; do not reflow the four panels into single-step screens. Individual panel PNGs remain secondary assets for written instructions and close inspection. Browser printing must produce the same A4 landscape pages, with navigation hidden. Verify the initial four-step page, the preceding inventory and its links, page ranges, keyboard navigation, endpoints, zoom and narrow layouts in a real browser.
 
 On the cover use one technical subtitle, such as 12:1 reduction / NEMA 17. Put the full GitHub URL underneath the project name, with both inside the print margin. Link the catalogue name and thumbnail to the part or version folder containing the complete written sequence. Link each viewer to the deployed GitHub Pages guide or another verified host serving that HTML. Check that opening the anonymous public URL shows steps 1–4 with functioning navigation. GitHub file and raw-content URLs are unsuitable for the viewer action. Label the offline download and PDF separately. Publish only when authorized.

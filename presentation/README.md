@@ -12,13 +12,25 @@ For a compact version-five OOBB catalogue refresh, follow [CATALOGUE_REFRESH.md]
 
 ## Deliverables
 
-Put the written assembly sequence and its illustrations directly in the main README for the project or build. Use that README as the primary destination for its catalogue entry and thumbnail. Give the HTML viewer and PDF their own labelled links.
+Choose the outputs that fit the project. A flat-plate catalogue can stop at individual printable files and part pages. A multipart kit can also supply an assembly book, an offline viewer and an editable slicer project.
 
-Multipart assembly instructions follow [the assembly book guide](../ASSEMBLY_INSTRUCTIONS_GUIDE.md): both PDF and primary HTML viewer show four steps per landscape A4 page in a 2 x 2 grid. Open the viewer at steps 1-4 and navigate by whole pages. Keep individual step images for companion notes. The reusable [page viewer template](templates/assembly_page_viewer.html) preserves PDF page images, hardware hyperlink overlays, zoom and landscape browser printing.
+| Output | What the project provides | Workflow |
+| --- | --- | --- |
+| Landing and version READMEs | The landing page explains the design, credits its inspiration and identifies its AI origin. Each version row links a thumbnail, build folder, hosted HTML guide and printable PDF. The part or version README contains preparation, numbered actions, clickable step images and fit notes. | [README guidelines](../README_GUIDELINES.md) |
+| Part catalogue and manufacturing files | A folder tree leads to each full OOMP ID. The part folder holds its dimensions, metadata, render and individual STL, SCAD, DXF or artwork as applicable. Every printable navigation leaf also holds a byte-identical copy of the production STL. | [Catalogue refresh](CATALOGUE_REFRESH.md) |
+| CAD illustrations | Production geometry supplies the studio, assembled, exploded and detail views. Use a workshop photo as the lead image when available. Link small step images to the full-size illustrations. | [Render style](../RENDER_STYLE.md) and [technical presentation style](STYLE.md) |
+| Assembly book and viewer | `parts/<configuration-id>/assembly/assembly_instructions.pdf` places printed parts and OOMP items on page 3. Numbered instructions follow in a 2 × 2 landscape A4 grid. The adjacent `assembly_instructions.html` embeds the same pages and hardware links, opens at steps 1–4, and supports zoom, navigation and offline printing. | [Assembly book guide](../ASSEMBLY_INSTRUCTIONS_GUIDE.md) and [viewer template](templates/assembly_page_viewer.html) |
+| Parts list and build records | `parts.csv` carries printable and purchased quantities. The assembly manifest records identities, hardware links and the step sequence. Editable scenes, page and panel PNGs, a contact sheet and validation results support review and regeneration. | [Assembly inventory](../ASSEMBLY_INSTRUCTIONS_GUIDE.md#oomlt-part-links) and [presentation data contract](DATA.md) |
+| Editable P1S print kit | `parts/<kit-id>/working.3mf` contains the pieces for a complete kit on named plates. Each physical copy is selectable, filament follows its role, and multipart labels stay aligned. Validate the object and plate assignments and slice the kit before release. | [P1S print kits](P1S_PRINT_KITS.md) |
+| Repository and per-design printer files | `output/main/` contains all printable designs. Each `output/<part-id>_main/` contains that design alone. Both use numbered editable 3MFs, up to nine plates per file, and a `plates.yaml` description with sources, assignments and slice results. | [3D printer file workflow](PRINT_PROJECTS.md) |
+| Project summary and MakerWorld draft | `output/project_summary/working.3mf`, `working_2.3mf` and subsequent files each contain up to nine plates, one complete design per plate. `plates.yaml` indexes names, quantities, source STLs and print notes, and supplies draft listing and print-profile fields. | [Project summaries](PROJECT_SUMMARY.md) |
+| Generator component reference | The shared library provides a browsable HTML index, per-component detail pages and READMEs, preview images and a JSON index for tools. | [Component documentation generator](../README_GENERATOR.md#documentation-generation) |
+
+Use the [shared page plan](scripts/assembly_book_pages.py) and [Parts, Build notes and Sketches layouts](scripts/assembly_book_sheets.py) in a project’s booklet composer. For the [tool-holder PDFs distributed here](tool-holders/README.md), run `python presentation/scripts/build_tool_holder_booklets.py` after the holder project's normal build or guide export. The command reads each design's validated PDF, manifest and part renders, lays out its inventory and write-in sheets, and refreshes the short-filename copies and example image. Use `--project PATH` for a different location of the populated holder checkout.
 
 For multipart assembly project landing pages, follow the newer [README guidelines](../README_GUIDELINES.md): description, inspiration credit, standard AI notice and a versions table linking each build's README, hosted HTML instructions and PDF. That layout takes precedence over the four-section landing layout below.
 
-Each downstream project has a `presentation/` directory:
+The general presentation package used by the KALLAX example has this layout. Multipart book builds use the version-specific assembly directory above.
 
 ```text
 presentation/
@@ -38,7 +50,7 @@ presentation/
 
 The root README uses relative image and STL paths so it works in a clone and on a branch. It contains one generated block between `<!-- oobb-presentation:start -->` and `<!-- oobb-presentation:end -->`. Content outside that block is preserved. A first build prepends the block; inspect the existing README and explicitly remove obsolete boilerplate or broken links during migration.
 
-The main README has exactly four sections: **Summary**, **Details**, **Parts**, **Assembly**. Summary shows the finished project in use and explains that this is an entirely AI-generated coding project: the included outputs usually work, but the main reason for publishing is to provide a starting point for others' modifications with their own AI tools. Details shows assembled printed parts only; Parts shows an exploded assembly or a named catalogue sample. Assembly has no hero: each numbered step contains a generated thumbnail linked to its full-size image. Follow [STYLE.md](STYLE.md#readme-design) for hardware-only tables and complete versus representative lists.
+The four-section README template uses **Summary**, **Details**, **Parts** and **Assembly**. Summary shows the finished project in use and explains that this is an entirely AI-generated coding project: the included outputs usually work, but the main reason for publishing is to provide a starting point for others' modifications with their own AI tools. Details shows assembled printed parts only; Parts shows an exploded assembly or a named catalogue sample. Assembly has no hero: each numbered step contains a generated thumbnail linked to its full-size image. Follow [STYLE.md](STYLE.md#readme-design) for hardware-only tables and complete versus representative lists.
 
 Keep production geometry in its existing folders. Copy the final relevant PNGs beside the actual catalogue STLs as required by the render rules. Treat `presentation/` as the published package; `raw/`, scenes and QA files are working assets.
 

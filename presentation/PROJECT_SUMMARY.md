@@ -1,5 +1,7 @@
 # One OOBB design per print plate
 
+For new printer-file builds, use [the main and per-design workflow](PRINT_PROJECTS.md). It uses this nine-plate scheme and the MakerWorld fields below in both `output/main/` and `output/<part-id>_main/`. The `output/project_summary/` examples below describe existing summary-only projects.
+
 A project summary lets someone choose a design in their slicer and print the parts needed to build one copy. Use the active catalogue in its stable build order. Give each plate a distinct name including size and variant. Keep tools, example loads, assembly poses and hardware references out of the print inventory.
 
 Publish up to nine plates per file in `output/project_summary/`. Name the files `working.3mf`, `working_2.3mf`, `working_3.3mf` and so on. Preserve catalogue order and restart the slicer plate numbers at 1 in each file. Generate `plates.yaml` beside the files, grouping the local and catalogue plate numbers, part IDs, plate names, source STL paths relative to the repository root, printed piece counts and construction notes under their filename.

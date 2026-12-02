@@ -4,7 +4,7 @@ Use the object and its assembly as the primary visual information. This guidance
 
 ## Page design
 
-For multipart assembly books, [ASSEMBLY_INSTRUCTIONS_GUIDE.md](../ASSEMBLY_INSTRUCTIONS_GUIDE.md) overrides the general page suggestions below. Use four steps per landscape A4 page in both the PDF and primary HTML viewer. The browser opens at steps 1-4 and keeps the same page grid, with zoom for narrow screens.
+For multipart assembly books, [ASSEMBLY_INSTRUCTIONS_GUIDE.md](../ASSEMBLY_INSTRUCTIONS_GUIDE.md) overrides the general page suggestions below. Place the printed-parts and OOMP inventory after the cover and project details, immediately before step 1. Use four steps per landscape A4 page in both the PDF and primary HTML viewer. The browser opens at steps 1–4 and keeps the same page grid, with zoom for narrow screens.
 
 - White page, dark grey text, restrained teal for dimension lines and leaders. Keep the existing warm studio background within renders.
 - One plain descriptive title per page. Use sentence case. Omit breadcrumb headers, slash-separated metadata bands, pills, dashboards, decorative cards and slogans.
