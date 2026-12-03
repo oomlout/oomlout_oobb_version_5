@@ -6,7 +6,7 @@ AI-generated images and instructions. Errors possible.
 
 $summary
 
-![$hero_alt](presentation/images/$hero_image)
+$hero_markdown
 
 ## Details
 

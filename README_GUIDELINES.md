@@ -10,6 +10,31 @@ Describe any untested physical properties accurately for that project. Retain th
 
 When a project has a workshop photo, use a resized copy as the main image and link it to the original. Credit related designs pictured in the photo. Keep a representative CAD render linked to its part folder. When the models come from a separate repository, name and link that source, such as the [OOMP tool catalogue](https://github.com/oomlout/oomp_tool_version_5) for workshop tools.
 
+## Main image
+
+Store the original workshop photo at `source_file/image_main/working.jpg`.
+Run the shared image generator with the target project directory.
+
+```sh
+python presentation/scripts/working_image_main.py /path/to/project
+```
+
+The generator writes three JPEGs to `presentation/images/image_main/`.
+
+| File | Use |
+| --- | --- |
+| `readme.jpg` | Full frame, resized to fit 960 × 600 px without upscaling |
+| `catalogue.jpg` | Centered 4:3 crop at 560 × 420 px |
+| `thumbnail.jpg` | Centered 4:3 crop at 280 × 210 px |
+
+Commit the original and the generated images. The shared README template
+generates and links the hero automatically. For a project with its own README
+generator, vendor `working_image_main.py` and call
+`main_image_markdown(root=project_root, alt=description)` from the README stage.
+Use the CAD hero when the photo is absent. [Shared image generator](presentation/scripts/working_image_main.py)
+
+## Catalogue layout
+
 For projects with assembly instructions and multiple design versions, use a compact landing README with a versions table. Start with one row and add rows as versions become available:
 
 | Image | Version and description | Version folder | HTML assembly instructions | PDF download |

@@ -10,6 +10,7 @@ from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
 from PIL import Image
+from working_image_main import main_image_markdown
 
 START = '<!-- oobb-presentation:start -->'
 END = '<!-- oobb-presentation:end -->'
@@ -89,6 +90,8 @@ def build(root, template):
     fields['printed_table'] = table(data['printed_parts'], True, labels)
     fields['hardware_table'] = table(data['hardware'], False, labels)
     if fields.get('layout') == 'four-section':
+        photo = main_image_markdown(root=root, alt=fields.get('workshop_photo_alt', 'Workshop photo of the project'))
+        fields['hero_markdown'] = photo or f"![{fields['hero_alt']}](presentation/images/{fields['hero_image']})"
         fields['parts_table'] = hardware_table(data)
         fields['assembly_steps'] = illustrated_steps(root, fields['assembly_steps'])
     else:
@@ -123,6 +126,8 @@ def build(root, template):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project', type=Path)
-    parser.add_argument('--template', type=Path, default=Path(__file__).resolve().parents[1]/'templates/README.template.md')
+    script_dir = Path(__file__).resolve().parent
+    presentation_dir = script_dir.parents[1] if script_dir.name == 'lib' else script_dir.parent
+    parser.add_argument('--template', type=Path, default=presentation_dir/'templates/README.template.md')
     args = parser.parse_args()
     print(build(args.project, args.template))

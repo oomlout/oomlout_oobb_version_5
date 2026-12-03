@@ -16,6 +16,8 @@ A [5 by 5 OOBB plate, 3 mm thick](https://github.com/oomlout/oomlout_oobb_part_p
 
 ## Details
 
+For OOBB project READMEs, put the original workshop photo at `source_file/image_main/working.jpg`. The shared generator produces the linked README image and catalogue crops. [Main image workflow](README_GUIDELINES.md#main-image)
+
 ### Published projects
 
 Choose a project name or thumbnail for its overview and build instructions, or use the last column to go straight to its part folders. Each preview shows one representative example. Repository visibility checked on 2 December 2026.
