@@ -41,7 +41,7 @@ For projects with assembly instructions and multiple design versions, use a comp
 | --- | --- | --- | --- | --- |
 | Linked CAD thumbnail | Version name and essential differences | Version-specific design and build notes | Hosted browser viewer | Direct PDF download |
 
-Link project, version and part names and CAD examples to their folders so GitHub displays the files above the README. Use the deployed GitHub Pages viewer or another verified host that serves the guide as HTML. Open the public URL anonymously and check that the guide and its navigation work. Label printable PDFs and any offline downloads separately.
+Link project, version and part names and CAD examples to their folders so GitHub displays the files above the README. Use an absolute GitHub Pages URL for every primary assembly viewer link, both in generated READMEs and in the templates that produce them. Open the published URL anonymously and check that it opens the interactive guide. Label printable PDFs and offline HTML downloads separately. [GitHub Pages assembly workflow](presentation/README.md#host-the-assembly-viewer-on-github-pages)
 
 For a catalogue with illustrated guides, give Assembly one short introductory sentence and a table with the part folder, hosted viewer and printable PDF for each guided layout. End the section at the last row. Put preparation, numbered steps, illustrations and fit notes in each part or version README.
 

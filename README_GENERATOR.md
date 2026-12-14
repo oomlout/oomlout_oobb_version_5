@@ -10,6 +10,8 @@ This is an entirely AI-generated coding project. The generated outputs are inclu
 
 For presentation colours, assembly views and exploded diagrams, see the [OOBB render style guide](RENDER_STYLE.md).
 
+The [project output summary](presentation/README.md#deliverables) lists the reusable formats for part catalogues, illustrated instructions, print kits and MakerWorld profiles, with the build guide for each.
+
 For catalogue renders and linked parts tables, add this folder to PATH and run `oobb-present` from a breakout part folder, or `oobb-present --all` from its repository root. See the [catalogue presentation workflow](presentation/CATALOGUE.md).
 
 For the newer compact OOBB catalogue style, use the [catalogue refresh standard](presentation/CATALOGUE_REFRESH.md): folder links, printable STLs in navigation leaves, canonical studio renders, generator repairs and validated regeneration. The [project rollout notes](presentation/CATALOGUE_REFRESH_PROJECTS.md) identify the first targets; the [Git reset procedure](presentation/CATALOGUE_HISTORY_RESET.md) covers an authorized clean-history restart. These are implementation instructions; the existing `oobb-present` adapter has not yet been converted to this style.

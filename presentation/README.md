@@ -94,6 +94,22 @@ Write in two passes: retain the full technical draft as source notes, then reduc
 - No physical fit, torque, print strength or load claim is made without evidence.
 - Scripts can run from a different working directory and return a nonzero exit code on failed validation.
 
+## Host the assembly viewer on GitHub Pages
+
+Keep the standalone `assembly_instructions.html` in the part or version folder.
+Use the project's existing Pages workflow and public route when present. For
+a project without a Pages workflow, use [the assembly viewer workflow](templates/github_pages_assembly.yml)
+as `.github/workflows/assembly-viewer.yml` and select GitHub Actions as the
+Pages publishing source. It deploys the tracked standalone viewer files and
+an index. The default public path mirrors the file path, for example
+`https://<owner>.github.io/<repo>/parts/<id>/assembly/assembly_instructions.html`.
+
+Update the README generator or template with the final absolute Pages URL
+and regenerate the root and part READMEs. Verify that each URL serves the
+interactive viewer anonymously. Check that it opens on the cover and that the
+Parts page is accessible through the page selector. Use separate, clearly
+labelled links for offline HTML downloads and PDFs.
+
 ## Updating an existing presentation
 
 Make an assembly correction before a cosmetic revision if the correction affects the images. Update the manifest, renderer, diagrams and instructions together. Re-render all affected views; do not leave a visually unchanged hero based on an obsolete assembly. Preserve previous source files but mark superseded variants clearly. Refresh copied images in the active part folders and redirect old top-level build commands to the current workflow.

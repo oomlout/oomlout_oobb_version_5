@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Booklet cross-reference offsets depend on the exact PDF bytes.
+presentation/tool-holders/*.pdf binary
+presentation/templates/p1s-default.3mf binary

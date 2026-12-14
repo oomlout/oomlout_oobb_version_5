@@ -104,13 +104,13 @@
       "project": "oomlout_oobb_part_holder_bearing_version_5",
       "source_path": "parts/oobb_part_holder_bearing_6810_bearing_size_7_width_5_height_15_depth/assembly.png",
       "source_url": "https://raw.githubusercontent.com/oomlout/oomlout_oobb_part_holder_bearing_version_5/main/parts/oobb_part_holder_bearing_6810_bearing_size_7_width_5_height_15_depth/assembly.png",
-      "source_sha256": "1654deb2e9cf9ff3f4c29e8fa83b5e9e11968b1d231d2993d38c236a22e5930b",
+      "source_sha256": "1bf1f72b58e8f2b1dda5b9e748f27e5d78139ac10e8c497fedd8af7bbafcdb3e",
       "source_dimensions": [
         1800,
         1200
       ],
       "thumbnail": "bearing-holders.png",
-      "thumbnail_sha256": "5d070088b5a137e57e4339a092527389b6c4931a00a05a916b82936365f24dc8",
+      "thumbnail_sha256": "0b1df05c72509b284898cf028081cc3c0447bcf5091ca618e3fb335689f82e58",
       "thumbnail_dimensions": [
         280,
         210
