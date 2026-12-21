@@ -2,6 +2,8 @@
 
 Start with the project name and a plain description of the object: what it does, what it fits and what files the repository provides. Credit the inspiration immediately afterwards, linking both the specific source and its creator. Verify the creator's name rather than inferring it from a URL.
 
+In the design README, show each [indexed printed piece](PRINTED_PIECES.md) under **Parts** with a linked thumbnail, name, plate, six-character MD5 alpha link followed by `_N` and direct SCAD and STL downloads. Show the four-word BIP39 link on each child README with `_N` after the last word. Keep the full kit link above the table. Repeat the relevant printed links with each assembly action. Keep the combined printer project under **3D Print** on the root README.
+
 Include this standard message near the description:
 
 > This is an entirely AI-generated coding project. The source code is largely unreadable by humans, but usable generated files are included. It is published so others can use their own AI tools to understand, modify and regenerate the design.

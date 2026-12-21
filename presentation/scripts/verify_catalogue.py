@@ -8,6 +8,7 @@ from urllib.parse import unquote, urlsplit
 
 from PIL import Image
 import yaml
+from oomp_labels import printed_codes
 
 
 def digest(path):
@@ -24,7 +25,7 @@ def verify(root):
         manifest = json.loads((folder / 'presentation/manifest.json').read_text(encoding='utf-8'))
         assert data['id'] == manifest['id'] == entry['id'], folder
         assert digest(folder / 'working.yaml') == manifest['source_sha256'], folder
-        assert data.get('md5_6_alpha') == manifest['md5_6_alpha'], folder
+        assert printed_codes(data) == (manifest['md5_6_alpha'], manifest['bip_39_4_word_underscore']), folder
         assert entry['renders'] == len(manifest['variants']), folder
         for variant in manifest['variants']:
             assert digest(folder / variant['source']) == variant['sha256'], folder

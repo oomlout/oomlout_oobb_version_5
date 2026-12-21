@@ -104,7 +104,7 @@ Optional `presentation/config.json`:
 }
 ```
 
-Each reviewed hardware row accepts `name`, `specification`, `quantity`, `url` and optional `md5_6_alpha`. Quantities are per board. Installation is an array of short actions. Codes and URLs must come from the exact hardware record; record your verification evidence in project handoff notes. The generator does not verify external URLs or select screws.
+Each reviewed hardware row accepts `name`, `specification`, `quantity`, `url` and the verified `oomp_id` or a canonical URL ending in `/parts/<id>`. The catalogue derives six-character MD5 alpha and four-word BIP39 labels from the full record. Quantities are per board. Installation is an array of short actions. Codes and URLs must come from the exact hardware record; record your verification evidence in project handoff notes. The generator does not verify external URLs or select screws.
 
 ## Example
 

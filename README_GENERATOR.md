@@ -103,6 +103,16 @@ python components/run_tests.py --objects-only --objects-root components
 
 For finished project regeneration, follow that project's build guide. Build entry points and OpenSCAD/native CAD requirements vary between repositories.
 
+## Plate and nut details
+
+See the [project workflow](PROJECT_WORKFLOW.md) for a seven-field OOMP example, printable role declarations and build checks.
+
+For a standard OOBB plate, use `oobb_rounded_rectangle_rounded` with `size=[width*15-1, height*15-1, thickness]`, `radius=7` for the plan corners and `radius_rounded=1.5` for the top and bottom edges. Where plates meet, use a square 90-degree joint. Set `radius_top=0` or `radius_bottom=0` on the joining face and retain 1.5 mm on the exposed face. Keep the radii within half the available span or thickness on smaller features. Use `oobb_holes` with `holes="all"` and `both_holes=True` for the full M6 grid and the intermediate M3 positions.
+
+For a moving plate with protected guideways, follow the specified hole family and depth. For example, use finite `oobb_hole` cuts starting above the guide layer and extending up to the surface for an M6-only slider. Check the remaining wall over the largest recess. Verify the actual cut depth in the exported geometry.
+
+Set `overhang=True` on every `oobb_nut`. To load an edge-on nut, use `clearance="side"` and rotate local +X toward the accessible edge. The narrow opening spans the nut's flats and thickness. Size `clearance_side_length` to reach the face. Check that the nut can slide in from outside and that the flats prevent rotation. A pair of jam nuts that must turn together needs a round recess clearing the corners and the combined height of both nuts, plus running clearance.
+
 ## Examples
 
 Representative preview images already checked into the repo:

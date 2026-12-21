@@ -14,7 +14,7 @@ ROOT=Path(__file__).resolve().parents[2]
 P=ROOT/'presentation'
 sys.path.insert(0,str(Path(__file__).parent/'lib'))
 from manual_layout import Manual,INK,GREY,ACCENT
-from build_readme import build as build_readme
+from build_readme import apply_labels, build as build_readme
 
 SHOTS=('cell','cabinet','loaded','empty','rail','exploded','adjust')
 README_SHOTS=('printed','step-fixed','step-sleeves','step-coupling')
@@ -178,6 +178,7 @@ if __name__=='__main__':
             with (P/'qa'/f'render_{shot}.log').open('w') as stream:
                 subprocess.run([args.blender,'--background','--python-exit-code','1','--python',str(ROOT/'render_kallax.py'),'--',shot],stdout=stream,stderr=subprocess.STDOUT,check=True)
     data=json.loads((P/'project.json').read_text(encoding='utf-8'))
+    apply_labels(data)
     publish_images()
     if not args.readme_only:
         make_pdf(data);export_pages()

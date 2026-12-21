@@ -1,5 +1,7 @@
 # OOBB project instructions
 
+For a new part or size, start with [the project workflow and seven-field hinge example](PROJECT_WORKFLOW.md). It covers populate, OOMP materialisation, coding style and checks for moving assemblies.
+
 Use this file when adding or updating outputs in an OOBB project. Start in the target checkout. Identify the requested output in the table, follow its recipe, then run its checks. The linked guides supply the layout measurements, data fields and specialist cases.
 
 For a repository rollout, start with the [OOBB v5 rollout runbook](AGENTS_ROLLOUT.md). Standalone printable parts such as plates use the catalogue and print workflow. Skip assembly publishing for those designs.
@@ -10,6 +12,28 @@ For a repository rollout, start with the [OOBB v5 rollout runbook](AGENTS_ROLLOU
 | Illustrated instructions, inventory, PDF or HTML | `parts/<id>/assembly/` and the part or version README | [Assembly book](#assembly-book) |
 | Editable printer files for the repository and each design | `output/main/` and `parts/<id>/`, each with `working.3mf` and `plates.yaml` | [Printer files](#printer-files) |
 | A combined P1S kit for one part, or a MakerWorld project summary | `parts/<kit-id>/working.3mf` or `output/main/plates.yaml` and the adjacent 3MFs | [Kit and project summary](#kit-and-project-summary) |
+
+## One folder per complete part and size
+
+Give each complete part at each size one full OOMP taxonomy ID, one populate record, one `parts_source/<full-id>/` and one `parts/<full-id>/`. Keep all its printable pieces in that same part folder. Do not split the pieces across sibling IDs or folders. For example, a 5×5 clamp has one folder containing the base, slider and retaining cover. A second clamp size gets its own folder.
+
+Make `3dpr.scad` and `3dpr.stl` the complete ready-to-print layout. Include every required printed copy, separated, in its print orientation on Z=0. Keep purchased hardware out of the print layout. Put individual piece exports beside the combined files. Generate `working.3mf` and `plates.yaml` in the same folder through make-all, with each physical copy selectable. Use additional named plates under the same ID if needed. Check the layout and 3MF against the printable bill of materials. Follow [Printer files](#printer-files) for the collection and slice checks.
+
+### Individual printed pieces
+
+Use six lowercase characters for MD5 alpha (`md5_6_alpha`) and four English words for BIP39 (`bip_39_4_word_underscore`). Use spaces for readable phrases and underscores in links. Call `oomp_labels.printed_codes(record)` with the full parent record. Keep raw `md5_6` and OOMP IDs unchanged. Append `_N` after the entire code for each physical copy. Keep shorter codes for lookup only. If a code matches multiple parts, check the full ID and link the unique four-word label or canonical part page.
+
+Follow [Indexed printed pieces](PRINTED_PIECES.md). Give each physical print a permanent one-based index in populate. Publish `parts/<full-id>/part_N/` through project_base's `working_printed_pieces.py` after STL export. Keep the parent OOMP folder and whole-kit files intact. Each child gets its own printable SCAD, STL, PNG, README and piece record. Derive the alpha, BIP39, MD5 and OOMP links by appending `_N` to the parent codes. Keep `_N` on labels and in generated links. Test redirects both with and without the final underscore. Never renumber existing links to match plate order.
+
+Link each child from the design README and the assembly step that introduces it. Carry indexed links into the manifest, CSV, PDF and HTML. Test local redirects before release and public redirects after deployment. Standalone pieces still need no assembly assets.
+
+## Development records
+
+Keep `document_oobb_development` off by default. When enabled, regenerate after every small change and record the reason. Under `parts/<full-id>/history/`, archive only numbered SCAD sources in `3dpr/`, `assembled/` and `exploded/`. Use the same number for all three views. Distinguish recovered files from reconstructed revisions. Provision `history/make_animation.py` and the editable scene, style and helpers under `history/source_files/`. The launcher generates STL and PNG caches, three Blender timelines and separate captioned print, assembled and exploded movies. Use an angled view across a white landscape A2 mat on a matte teal desk. Give it a fine black centimetre grid with heavier lines every 5 cm, without numbers or millimetre ticks. Use only the black wordless logo with two cutouts, never lettering, URLs or a yellow fill. Place the symbol at the top. Keep narrow borders, a bold black grid and all resting models inside the grid. Use a higher camera angle with the notes and counter on the teal desk. Reserve yellow for the pencil in the films. Fix the current/total counter at bottom left and increment only the current number. Slide the title and notes with the models. Keep all text fully opaque. Slide the counter and caption off before the final zoom. Pause briefly after zooming in, then turn the model exactly once with no text. Hook it into make-all. See [Recording OOBB development](DOCUMENT_OOBB_DEVELOPMENT.md).
+
+## Plate geometry
+
+Use 7 mm plan radii at the ends of OOBB plates and 1.5 mm rounding on the upper and lower edges. Keep mating edges square at 90 degrees where plates meet. Round exposed edges only. Include the complete M6 grid and M3 half-grid by default. Use explicit exceptions for working mechanisms, such as M6-only blind holes above slideways. Set `overhang=True` on every nut pocket. For side insertion, guide the nut across its flats and verify the loading path. See [Plate and nut details](README_GENERATOR.md#plate-and-nut-details).
 
 ## Find the source and the build command
 
@@ -40,10 +64,10 @@ For a version-five catalogue refresh, use directory discovery, compact READMEs, 
    | Page 4 onward | Four numbered panels per landscape A4 page, read left to right in a 2 × 2 grid. Leave unused positions on the last instruction page empty. Follow it with the numbered finished assembly. |
    | Immediately before the back cover | Draw only the padding specified by the planner. Call `draw_workshop_page` for each spacer. Alternate **Build notes** (9 mm rules) and **Sketches** (5 mm dots), starting with notes. The back cover completes a multiple of four pages. |
 
-4. Put repeated quantities such as `x4` 1 mm beyond the thumbnail's lower-right edge. Omit `x1`. Only purchased items get the compact `oom.lt/a/{md5_6_alpha}` link. Match the hardware specification to the OOMP record and retain identity provenance. Record redirect verification separately from code generation.
-5. Generate `assembly_instructions.pdf`, `assembly_instructions.html`, `parts.csv`, `assembly_manifest.json`, panel and page PNGs, `contact_sheet.png` and `validation.json` under the version's `assembly/` folder. Embed images of the PDF pages and their hardware link regions in the offline viewer. Open on page 1, the front cover. Preserve the 2 × 2 grid on narrow screens with zoom and pan. [Viewer template](presentation/templates/assembly_page_viewer.html)
+4. Put repeated quantities such as `x4` 1 mm beyond the thumbnail's lower-right edge. Omit `x1`. Under each printed piece, link `oom.lt/a/{parent_alpha}_N`. Use the six-character alpha code without a piece suffix for purchased hardware. Match the hardware specification to the OOMP record and retain identity provenance. Record redirect verification separately from code generation.
+5. Generate `assembly_instructions.pdf`, `assembly_instructions.html`, `parts.csv`, `assembly_manifest.json`, panel and page PNGs, `contact_sheet.png` and `validation.json` under the version's `assembly/` folder. Embed images of the PDF pages and their printed-piece and hardware link regions in the offline viewer. Open on page 1, the front cover. Preserve the 2 × 2 grid on narrow screens with zoom and pan. [Viewer template](presentation/templates/assembly_page_viewer.html)
 
-**Check the book.** Reconcile inventory and cumulative steps against the BOM. Inspect every rendered page at reading size for clipping, readable labels and receiving parts visible in the CAD. Open the viewer at desktop and phone widths. It should open on the front cover and advance through details and Parts before the first instruction page. Check the page order, count and hardware links in both formats. Set the primary viewer link in README templates and generated READMEs to the actual GitHub Pages URL, and verify that URL anonymously after deployment. [GitHub Pages assembly workflow](presentation/README.md#host-the-assembly-viewer-on-github-pages)
+**Check the book.** Reconcile inventory and cumulative steps against the BOM. Inspect every rendered page at reading size for clipping, readable labels and receiving parts visible in the CAD. Open the viewer at desktop and phone widths. It should open on the front cover and advance through details and Parts before the first instruction page. Check the page order, count and all component links in both formats. Set the primary viewer link in README templates and generated READMEs to the actual GitHub Pages URL, and verify that URL anonymously after deployment. [GitHub Pages assembly workflow](presentation/README.md#host-the-assembly-viewer-on-github-pages)
 
 **Worked example.** In the sibling `oomlout_oobb_part_motor_gearbox_cycloidal_version_5`, `gearbox_native/book/booklet.py` connects the shared helpers. With current production geometry, `python working.py --assembly-only` rebuilds the instructions. The V11 20:1 example has 19 operations, Parts on page 3, the finished assembly on page 9, notes and sketches on pages 10–11, and the back cover on page 12. Use the full project build after a geometry change.
 

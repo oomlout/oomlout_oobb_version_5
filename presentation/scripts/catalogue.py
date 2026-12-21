@@ -10,6 +10,8 @@ import subprocess
 import sys
 
 import yaml
+from urllib.parse import urlsplit
+from oomp_labels import printed_codes
 import trimesh
 from PIL import Image, ImageDraw, ImageFont
 
@@ -111,8 +113,15 @@ def record(folder, root):
         raise ValueError(f'Missing catalogue ID: {folder}')
     if not d['id'].startswith('electronic_breakout_'):
         raise ValueError('This adapter supports electronic_breakout records only; see presentation/CATALOGUE.md')
+    d['md5_6_alpha'], d['bip_39_4_word_underscore'] = printed_codes(d)
     config_path = folder / 'presentation/config.json'
     config = json.loads(config_path.read_text(encoding='utf-8')) if config_path.exists() else {}
+    for part in config.get('hardware', []):
+        identity = part.get('oomp_id') or urlsplit(part['url']).path.rstrip('/').partition('/parts/')[2]
+        if identity or part.get('md5'):
+            part['md5_6_alpha'], part['bip_39_4_word_underscore'] = printed_codes(dict(part, oomp_id=identity))
+        elif part.get('md5_6_alpha'):
+            raise ValueError('Hardware label requires the full OOMP identity or MD5')
     variants = []
     variant_file = folder / 'mounting_variants.json'
     definitions = json.loads(variant_file.read_text(encoding='utf-8'))['variants'] if variant_file.exists() else [dict(source=s,label=l) for s,l in VARIANTS]
@@ -212,7 +221,8 @@ def build_part(r, root, cache, no_render):
         body += f" · [{source['label']}]({source['url']})"
     body += '\n'
     markdown(folder / 'README.md', body)
-    manifest = dict(schema=1, id=d['id'], title=label, md5_6_alpha=d.get('md5_6_alpha'),
+    manifest = dict(schema=1, id=d['id'], title=label, md5_6_alpha=d['md5_6_alpha'],
+                    bip_39_4_word_underscore=d['bip_39_4_word_underscore'],
                     source='working.yaml', source_sha256=sha(folder / 'working.yaml'),
                     board_dimensions_mm=board_dimensions, variants=variants, galleries=galleries,
                     notice=NOTICE, generator='oomlout_oobb_version_5/presentation/scripts/catalogue.py')
@@ -231,7 +241,7 @@ def build_part(r, root, cache, no_render):
 
 
 def build_index(records, root):
-    example = next((r for r in records if r['data'].get('md5_6_alpha') == '1owcj'), records[0])
+    example = next((r for r in records if r['data']['md5_6_alpha'].startswith('1owcj')), records[0])
     relative = example['folder'].relative_to(root).as_posix()
     body = '# Electronic breakout mounting plates\n\n' + NOTICE + '\n\n'
     if example['variants']:

@@ -6,6 +6,8 @@ a downstream project. No network access, CAD changes or shell execution.
 import argparse
 import csv
 import json
+import re
+from oomp_labels import printed_codes
 from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
@@ -14,6 +16,36 @@ from working_image_main import main_image_markdown
 
 START = '<!-- oobb-presentation:start -->'
 END = '<!-- oobb-presentation:end -->'
+
+
+def apply_labels(data):
+    """Refresh cached labels from the verified parent identity before any export."""
+    for part in data.get('hardware', []):
+        apply_label(part, printed=False)
+    for part in data.get('printed_parts', []):
+        apply_label(part, printed=True)
+
+
+def apply_label(part, printed):
+    identity = part.get('parent_id') or part.get('oomp_id')
+    if printed and not identity and '/part_' in (part.get('id') or ''):
+        identity = part['id']
+    if not identity and not part.get('md5'):
+        if part.get('md5_6_alpha') or part.get('short_url'):
+            raise ValueError('Supply a full parent OOMP ID or MD5 for ' + part['ref'])
+        return
+    parent, _, child = (identity or '').partition('/part_')
+    index = part.get('index', child) if printed else ''
+    if printed and index == '':
+        suffix = re.search(r'_(\d+)$', part.get('md5_6_alpha') or '')
+        index = suffix.group(1) if suffix else ''
+    if index != '' and not re.fullmatch(r'[1-9]\d*', str(index)):
+        raise ValueError('Invalid printed piece index')
+    suffix = f'_{index}' if index else ''
+    alpha, phrase = printed_codes(dict(part, oomp_id=parent))
+    part['md5_6_alpha'] = alpha + suffix
+    part['short_url'] = 'https://oom.lt/a/' + alpha + suffix
+    part['bip_url'] = 'https://oom.lt/bip/' + phrase + suffix
 
 
 def hardware_table(data):
@@ -84,6 +116,7 @@ def combined_table(data):
 def build(root, template):
     root = Path(root).resolve()
     data = json.loads((root / 'presentation/project.json').read_text(encoding='utf-8'))
+    apply_labels(data)
     fields = dict(data['readme'])
     fields['title'] = data['title']
     labels=data.get('quantity_columns',['One assembly','Two assemblies'])
@@ -117,9 +150,9 @@ def build(root, template):
     out = root / 'presentation/parts.csv'
     with out.open('w', encoding='utf-8', newline='') as stream:
         writer = csv.writer(stream)
-        writer.writerow(['reference','part','specification','quantity_one_assembly','quantity_two_assemblies','stl_or_catalogue','md5_6_alpha','short_url','verification'])
+        writer.writerow(['reference','part','specification','quantity_one_assembly','quantity_two_assemblies','stl_or_catalogue','md5_6_alpha','short_url','bip_url','verification'])
         for p in data['printed_parts'] + data['hardware']:
-            writer.writerow([p['ref'],p['name'],p['spec'],p['quantity'],p['quantity']*2,p.get('stl') or p.get('url',''),p.get('md5_6_alpha',''),p.get('short_url',''),p.get('verification','')])
+            writer.writerow([p['ref'],p['name'],p['spec'],p['quantity'],p['quantity']*2,p.get('stl') or p.get('url',''),p.get('md5_6_alpha',''),p.get('short_url',''),p.get('bip_url',''),p.get('verification','')])
     return readme
 
 

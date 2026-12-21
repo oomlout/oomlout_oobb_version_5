@@ -13,6 +13,12 @@ Use `output/main/` for the combined print project and the project summary. The `
 
 Give each design one complete named plate when it fits. For a larger kit, supply additional named plates with the same part ID in build order. Local plate numbering starts at 1 in every file. Each physical copy has its own selectable object at its production orientation, seated on Z=0. Include the printable assembly BOM. Keep bearings, tools, fit samples, obsolete versions and alternative builds out of that BOM unless explicitly selected as designs.
 
+## Keep a multipart design together
+
+Each size of a complete part has one populate record and one `parts/<full-part-id>/` folder. Keep all pieces and their individual exports together in that folder. Do not create separate part folders for constituent pieces. Give a different size its own full ID.
+
+Generate `3dpr.scad` and `3dpr.stl` as the complete print layout for that size, with each required copy separated in its production orientation on Z=0. Exclude purchased hardware. Build the editable `working.3mf` and `plates.yaml` alongside them in make-all. Check that the print layout and selectable 3MF objects match the same quantities. Keep extra plates for the same design under its original ID.
+
 ## Adopt the writer
 
 1. From the OOBB base checkout, install the [shared writer](scripts/print_projects.py), [editable object writer](scripts/p1s_print_kit.py), [P1S starter](templates/p1s-default.3mf) and [project adapter](templates/working_3mf.py).

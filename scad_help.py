@@ -250,8 +250,15 @@ def make_scad_generic(part):
             start = 0.5
         
 
-        oobb.opsc_make_object(f'{folder}/{mode}.scad', thing["components"], mode=mode, save_type=save_type, overwrite=overwrite, layers=layers, tilediff=tilediff, start=start)
-        cleanup_raw_scad_artifacts(folder)
+        from contextlib import nullcontext
+        history = nullcontext()
+        if mode == "3dpr" and kwargs.get("document_oobb_development", False):
+            from document_oobb_development import recording
+            history = recording(folder, document_oobb_development=True,
+                                development_note=kwargs.get("development_note"))
+        with history:
+            oobb.opsc_make_object(f'{folder}/{mode}.scad', thing["components"], mode=mode, save_type=save_type, overwrite=overwrite, layers=layers, tilediff=tilediff, start=start)
+            cleanup_raw_scad_artifacts(folder)
         
 
 

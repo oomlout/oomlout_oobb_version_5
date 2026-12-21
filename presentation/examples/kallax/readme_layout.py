@@ -1,8 +1,11 @@
 """Apply the four-section README specification without changing assembly geometry."""
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'presentation/scripts/lib'))
+from build_readme import apply_labels
 path = ROOT/'presentation/project.json'
 data = json.loads(path.read_text(encoding='utf-8'))
 data['readme_revision'] = '4'
@@ -14,8 +17,8 @@ for part in data['hardware']:
                     verification='User requested OOMP record pending on 2026-11-07; no supplier link in README.')
     else:
         part['url'] = 'https://github.com/oomlout/oomp_hardware_bolt_version_5/tree/main/parts/'+part['oomp_id']
-        part['short_url'] = 'https://oom.lt/a/'+part['md5_6_alpha']
-        part['code_verified'] = 'Exact ID and md5_6_alpha checked in public OOMP working.yaml, 2026-11-07. Short URL follows requested format; redirect unavailable to verification tool.'
+        part['code_verified'] = 'OOMP ID checked 2026-11-07. Labels derived from the ID. Redirect verification pending.'
+apply_labels(data)
 steps = [
     ('Cut and deburr four 300 mm M6 rods. Seat two M6 nuts in a short frame’s outer recesses. Thread in two rods with their ends flush.',
      'step-fixed.png', 'AI-generated CAD render: fixed-end frame, recessed nuts and two rods'),
