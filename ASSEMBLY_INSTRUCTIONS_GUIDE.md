@@ -25,6 +25,23 @@ For new projects use `parts/<full-id>/assembly/` with `assembly_instructions.pdf
 
 ## Single-file offline guide
 
+Use the [offline publisher](presentation/scripts/assembly_offline.py) after saving the final PDF. Install PyMuPDF and run the [template installer](presentation/scripts/adopt_template.py) from the target repository. For an existing project, refresh the publisher, verifier and HTML template together. Check local changes before using `--update-tools`.
+
+```python
+from presentation.scripts.lib.assembly_offline import publish_offline_guide
+
+html = publish_offline_guide(
+    pdf=folder / "assembly_instructions.pdf",
+    title=title, project_url=github_url,
+    slides=slides, step_count=step_count,
+    attachments={"Cut sheet": cut_sheet_path, "Cut list": cut_list_path},
+)
+```
+
+Omit the attachments argument for a book with no companion documents. Each slide needs a sequential ID (`page-01` onwards), one-based number, label, kind and list of assembly step numbers (empty on non-instruction pages). The publisher renders each PDF page and extracts its web links directly. It rejects mismatched page and step sequences. Preserve the source documents and link the generated HTML and PDF individually.
+
+For an isolated browser check, install Playwright and Chromium with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python presentation/scripts/lib/verify_offline.py assembly_instructions.html assembly_instructions.pdf cutting.pdf cut_list.csv` with the actual paths in download order. Omit unused attachments. The check opens a copy of the HTML alone, navigates desktop and phone layouts offline, checks print output and compares every downloaded file byte for byte.
+
 Every assembly build publishes two complete individual files. Supply the full printable PDF and a self-contained HTML edition with every PDF page in order. Embed the page artwork, styles, scripts, fonts or glyph paths, and a downloadable byte-identical copy of the complete PDF. Embed the cutting and print documents when applicable. Keep original individual downloads available. A hosted viewer is an additional option.
 
 Copy only the HTML file to an empty folder and open it with networking disabled. Start on the cover. Check navigation, zoom, printing every page and saving the embedded PDF. Compare the saved bytes to the published PDF and check that the cut list, cutting diagrams, assembly sequence and final pages match. Fail publication if the page count, order or downloads differ or the guide needs adjacent files or a network connection. Include direct **Offline assembly guide (HTML)** and **Full assembly guide (PDF)** links in the root and part READMEs.

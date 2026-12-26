@@ -10,7 +10,11 @@ parser.add_argument('--update-tools',action='store_true',help='Replace previousl
 args=parser.parse_args();root=args.project.resolve()
 if not root.is_dir():raise SystemExit('Target must be an existing project directory')
 for folder in ('images','raw','scenes','qa','scripts/lib','templates'):(root/'presentation'/folder).mkdir(parents=True,exist_ok=True)
-for src,rel in [('scripts/oomp_labels.py','scripts/lib/oomp_labels.py'),('scripts/bip_39_wordlist.txt','scripts/lib/bip_39_wordlist.txt'),('scripts/build_readme.py','scripts/lib/build_readme.py'),('scripts/working_image_main.py','scripts/lib/working_image_main.py'),('scripts/manual_layout.py','scripts/lib/manual_layout.py'),('scripts/assembly_book_pages.py','scripts/lib/assembly_book_pages.py'),('scripts/assembly_book_sheets.py','scripts/lib/assembly_book_sheets.py'),('scripts/validate_presentation.py','scripts/lib/validate_presentation.py'),('templates/README.template.md','templates/README.template.md')]:
+for src,rel in [
+    ('scripts/verify_offline.py','scripts/lib/verify_offline.py'),
+    ('scripts/assembly_offline.py','scripts/lib/assembly_offline.py'),
+    ('templates/assembly_page_viewer.html','templates/assembly_page_viewer.html'),
+    ('scripts/oomp_labels.py','scripts/lib/oomp_labels.py'),('scripts/bip_39_wordlist.txt','scripts/lib/bip_39_wordlist.txt'),('scripts/build_readme.py','scripts/lib/build_readme.py'),('scripts/working_image_main.py','scripts/lib/working_image_main.py'),('scripts/manual_layout.py','scripts/lib/manual_layout.py'),('scripts/assembly_book_pages.py','scripts/lib/assembly_book_pages.py'),('scripts/assembly_book_sheets.py','scripts/lib/assembly_book_sheets.py'),('scripts/validate_presentation.py','scripts/lib/validate_presentation.py'),('templates/README.template.md','templates/README.template.md')]:
     target=root/'presentation'/rel
     if target.exists() and not args.update_tools:
         print('Kept existing',target)
