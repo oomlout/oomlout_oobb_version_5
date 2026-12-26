@@ -39,6 +39,8 @@ Use the CAD hero when the photo is absent. [Shared image generator](presentation
 
 ## Catalogue layout
 
+For every complete assembly, show a direct **Assembly guide (PDF)** link above the first large image in the generated root and part READMEs. For any design with cut stock, add **Cut sheet (PDF)** and **Cut list (CSV)** alongside it. Use one labelled row per design or size, including single-design repositories. Link each committed file directly. Keep the online viewer, print list and CAD links distinct. Check exact case, verify the links resolve from each README and fail make-all when a required target is missing. See [Cut stock and assembly publishing](ASSEMBLY_INSTRUCTIONS_GUIDE.md#cut-stock-and-assembly-publishing).
+
 For projects with assembly instructions and multiple design versions, use a compact landing README with a versions table. Start with one row and add rows as versions become available:
 
 | Image | Version and description | Version folder | HTML assembly instructions | PDF download |

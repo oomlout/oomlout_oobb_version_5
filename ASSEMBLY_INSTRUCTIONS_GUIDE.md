@@ -2,6 +2,27 @@
 
 Use a signature-padded assembly book with four pictorial panels on each landscape A4 instruction page. The [10 mm spanner holder booklet](presentation/tool-holders/m10.pdf) demonstrates the reading order, with its printed halves and OOMP tool together on page 3. The [wave-drive manual](../oomlout_oobb_part_motor_gearbox_wave_drive_version_5/parts/oobb_part_motor_gearbox_wave_drive_version_5_12_to_1_reduction/assembly/assembly_instructions.pdf) illustrates the panel style for a multipart mechanism.
 
+## Cut stock and assembly publishing
+
+The default make-all and every selected-part build must publish the guide for each assembly and for any part that requires cutting stock. Use the resolved design and BOM to decide what applies, including plywood wraps, panels, rails, rods and other material supplied by length. For an assembly made entirely from finished pieces, include the complete parts and print lists and omit the cutting pages. A standalone print with no cutting or joining only needs its ordinary print documentation.
+
+### Files for each design
+
+Keep the source records in the full ID's definition. Include stable piece IDs, material, stock section or thickness, quantity, finished dimensions, units, optional grain or handedness, datum edges and machining operations. Specify whether kerf, trimming and end allowances are included. Generate all formats from the same resolved records.
+
+- **Cut list (CSV)**. Give every cut piece or identical group a row. Include the ID shown on the drawing, quantity, material, finished length and, as applicable, width, thickness and orientation. Use explicit units. Pieces with different drill patterns need different labels.
+- **Cut sheet (PDF)**. Show a printable, dimensioned layout, part labels, counts, stock specification, datum and front edges, drilling centres, diameters and depths, and any parts to trim before fitting. Identify schematic views and scale. Supply full-size SVG or DXF outlines for machine cutting where applicable. Separate outlines, holes and annotations. Give the builder a dimension to check after import.
+- **Assembly guide (PDF)**. Include the actual readable cut list, all cutting diagrams, drilling detail and stock preparation in the PDF itself, before the operations that use them. Include printed, purchased and cut items in the inventory. Show the same piece IDs in the steps. Keep the standalone cut sheet and list available separately, even when they also appear in the book. A hyperlink, an inventory total or an image of the completed unit alone is insufficient.
+
+For new projects use `parts/<full-id>/assembly/` with `assembly_instructions.pdf`, `cut_sheet.pdf`, `cut_list.csv` and the companion files below. Preserve established filenames in existing projects. Record the actual paths and page roles in the manifest. Keep the guide and drawings available as individual files.
+
+### Build and check
+
+1. After geometry validation, generate the cut data and diagrams. Render the guide, standalone sheets, contact sheet and viewer from that plan. Use `page_plan(step_count=..., cut_sheet_count=N)` in the shared composer. With N positive, render one `cut_list` page and N numbered `cut_sheet` records after Parts. Add these handlers to local composers before passing the count. A native composer may keep its layout if it includes the same content.
+2. Generate direct links above the main image in the root and part READMEs, including a labelled row per variant. Link to the committed files with exact case. Link any hosted viewer separately. Follow the [README guidelines](README_GUIDELINES.md#catalogue-layout).
+3. Run a clean make-all and a selected-ID rebuild with the documents initially absent. Verify paths, nonzero file sizes, CSV rows, cut lengths and counts against the resolved BOM. Check drawing extents and hole datums against production geometry. Verify the expected PDF pages in the manifest, extract the list text and render the pages to inspect the diagrams. Check sheet labels, step references, page order and viewer parity. Regenerate documentation when dimensions or quantities change.
+4. Add a regression for missing assets, stale dimensions and broken links. Fail publication if any required output or section is missing. Check every linked file is staged, and after an authorized push open the GitHub README links at the published revision. Report direct PDF, sheet and list links in the handoff.
+
 ## Page and typography
 
 - A4 landscape: 297 x 210 mm, 6 mm outer margins, 4 mm gutters.
@@ -57,7 +78,7 @@ Store everything under `parts/<configuration-id>/assembly/`: `assembly_instructi
 
 Keep part-specific text and options in `config/part_details/<full-id>/working.yaml` and pass them through populate to `define_assembly_book()`. A separate reusable `assembly_booklet.py` composes the book from the audited production inventory and rendered diagrams.
 
-Use the [shared page plan](presentation/scripts/assembly_book_pages.py) when composing the PDF. Save its ordered page records in the assembly manifest and use them for the viewer, page images and validation report. The cover is page 1 and technical project details are on page 2. Put the printed-parts and OOMP inventory together on page 3 so the builder can gather everything before step 1. Instruction pages start on page 4. Follow the last instruction with the full-page, numbered finished-assembly view. Use write-in pages immediately before the back cover for the padding needed to bring the total to a multiple of four.
+Use the [shared page plan](presentation/scripts/assembly_book_pages.py) when composing the PDF. Save its ordered page records in the assembly manifest and use them for the viewer, page images and validation report. The cover is page 1 and technical project details are on page 2. Put the printed-parts and OOMP inventory together on page 3 so the builder can gather everything before step 1. Instruction pages start on page 4 for designs without cuts, or after the last cutting page for designs with stock preparation. Follow the last instruction with the full-page, numbered finished-assembly view. Use write-in pages immediately before the back cover for the padding needed to bring the total to a multiple of four.
 
 | Page | Example with twelve assembly operations |
 | --- | --- |
@@ -72,7 +93,7 @@ Use the [shared page plan](presentation/scripts/assembly_book_pages.py) when com
 
 A four-operation book uses page 4 for steps 1–4 and page 5 for the completed assembly. Page 6 is **Build notes**, with 9 mm writing lines. Page 7 is **Sketches**, with a 5 mm dot grid. Both carry the project name and fields for the date and build revision. Page 8 is the back cover. With one padding page use Build notes, with three use notes, sketches, notes. A complete signature needs no extra pages.
 
-When adapting an existing composer, import `page_plan` in place of its local page-order routine. Pass the number of authored operations as `step_count`. The `parts` record is the inventory and the `summary` record is the completed view. Derive `parts_summary_page` from the one-based position of `parts` in the manifest. Check the opening roles (`cover`, `details`, `parts`, `instructions`) in the PDF review and rebuild the page images, contact sheet and viewer from that PDF.
+When adapting an existing composer, import `page_plan` in place of its local page-order routine. Pass the number of authored operations as `step_count`. The `parts` record is the inventory and the `summary` record is the completed view. Derive `parts_summary_page` from the one-based position of `parts` in the manifest. Check the opening roles (`cover`, `details`, `parts`, any cutting pages, then `instructions`) in the PDF review and rebuild the page images, contact sheet and viewer from that PDF.
 
 Use a print-oriented cover with a heavy perimeter rule, the solid black Oomlout symbol without lettering, a clear title, one technical subtitle and the GitHub project name. The reference title is `Wave drive`, with `{reduction}:1 reduction / NEMA 17 drive` underneath. Centre the actual assembled CAD below the header rule. The back cover contains the same symbol and border, without repeating the title and subtitle.
 

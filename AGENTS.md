@@ -6,12 +6,20 @@ Use project_base's modular definitions for new projects and requested migrations
 
 Use this file when adding or updating outputs in an OOBB project. Start in the target checkout. Identify the requested output in the table, follow its recipe, then run its checks. The linked guides supply the layout measurements, data fields and specialist cases.
 
-For a repository rollout, start with the [OOBB v5 rollout runbook](AGENTS_ROLLOUT.md). Standalone printable parts such as plates use the catalogue and print workflow. Skip assembly publishing for those designs.
+For a repository rollout, start with the [OOBB v5 rollout runbook](AGENTS_ROLLOUT.md). Classify each complete design from its materials and build operations. A standalone print with no cutting or joining can skip assembly publishing. A kit sold or filed as one part can still require a full guide.
+
+## Required outputs for every build
+
+1. For each active full ID, record whether the builder cuts stock, joins components or does both. Include purchased stock, frames and supports. Check the BOM even when no steps or previous PDFs exist. A missing recipe is work to complete.
+2. For every design with cut stock, generate a **Cut list (CSV)**, a printable **Cut sheet (PDF)** and the applicable full-size individual SVG or DXF files. Include a printable list, stock preparation, dimensioned layouts and drilling details **inside the assembly guide PDF** as well. A single cut part still needs these cutting instructions. For every assembly also include the complete parts inventory and numbered assembly sequence. See [Cut stock and assembly publishing](ASSEMBLY_INSTRUCTIONS_GUIDE.md#cut-stock-and-assembly-publishing).
+3. Wire these outputs into the default make-all and the selected-part build, after resolving geometry and before generating READMEs. Regenerate even on a clean checkout. Publish under the canonical part ID. Put direct **Assembly guide (PDF)**, **Cut sheet (PDF)** and **Cut list (CSV)** links above the main image in both the GitHub landing README and the relevant part README. Include the same links in a version index when present.
+4. Fail the build for an applicable missing, empty or stale file, an omitted guide section, mismatched dimensions or quantities, or a broken link. Compare the active ID list against the published files. Check the actual staged paths and the links on GitHub after an authorized push. Never mark a build complete just because CAD or slicing succeeded.
 
 | Requested output | Where a builder finds it | Recipe |
 | --- | --- | --- |
 | Project overview, catalogue, CAD images or manufacturing files | Root README, `parts/<id>/` and `navigation_oobb/` | [Catalogue and README](#catalogue-and-readme) |
 | Illustrated instructions, inventory, PDF or HTML | `parts/<id>/assembly/` and the part or version README | [Assembly book](#assembly-book) |
+| Cut list, cut sheet and full-size patterns | Individual files in the design folder, embedded cutting pages in the guide and direct README links | [Cut stock](ASSEMBLY_INSTRUCTIONS_GUIDE.md#cut-stock-and-assembly-publishing) |
 | Editable printer files for the repository and each design | `output/main/` and `parts/<id>/`, each with `working.3mf` and `plates.yaml` | [Printer files](#printer-files) |
 | A combined P1S kit for one part, or a MakerWorld project summary | `parts/<kit-id>/working.3mf` or `output/main/plates.yaml` and the adjacent 3MFs | [Kit and project summary](#kit-and-project-summary) |
 
@@ -57,13 +65,14 @@ For a version-five catalogue refresh, use directory discovery, compact READMEs, 
 
 1. Find the target's book composer and viewer exporter. For a first adoption, run `python ../oomlout_oobb_version_5/presentation/scripts/adopt_template.py .`. It installs the shared page plan and drawing helpers under `presentation/scripts/lib/`. Connect them to the target's renderer and composer. If the target already owns a native book module, use those helpers there. [Assembly instructions guide](ASSEMBLY_INSTRUCTIONS_GUIDE.md)
 2. Author each operation in the part definition with its written action, newly added physical instances and any explosion offsets. Pass these through populate. Render the cumulative assembly from production CAD. Keep previously fitted pieces in place and align new pieces with their mounting points. Use the numbered pictorial panels without arrows. Count each physical item once, at the step that introduces it.
-3. Call `page_plan(step_count=...)` with the number of assembly operations. Save its records in the assembly manifest. Compose the PDF in this order and derive the viewer from the same plan. [Page planner](presentation/scripts/assembly_book_pages.py) · [Shared sheets](presentation/scripts/assembly_book_sheets.py)
+3. Call `page_plan(step_count=..., cut_sheet_count=...)` with the number of assembly operations and cutting diagrams. A positive sheet count inserts the cut list and all cut sheets after Parts. Save its records in the assembly manifest. Compose the PDF in this order and derive the viewer from the same plan. [Page planner](presentation/scripts/assembly_book_pages.py) · [Shared sheets](presentation/scripts/assembly_book_sheets.py)
 
    | Position | What to generate |
    | --- | --- |
    | Pages 1–2 | Front cover with assembled CAD, then technical details. |
    | Page 3 | Title it **Parts**. Pass the grouped `summary_inventory` and raw thumbnails to `draw_parts_page`. Use separate outlined panels for printed parts and purchased OOMP items. Crop empty image margins and size the grid to the inventory. Merge identical hardware by full ID. |
-   | Page 4 onward | Four numbered panels per landscape A4 page, read left to right in a 2 × 2 grid. Leave unused positions on the last instruction page empty. Follow it with the numbered finished assembly. |
+   | After Parts | Include the cut list and each cutting diagram when applicable, before the first operation. |
+   | Instruction pages | Four numbered panels per landscape A4 page, read left to right in a 2 × 2 grid. Leave unused positions on the last instruction page empty. Follow it with the numbered finished assembly. |
    | Immediately before the back cover | Draw only the padding specified by the planner. Call `draw_workshop_page` for each spacer. Alternate **Build notes** (9 mm rules) and **Sketches** (5 mm dots), starting with notes. The back cover completes a multiple of four pages. |
 
 4. Put repeated quantities such as `x4` 1 mm beyond the thumbnail's lower-right edge. Omit `x1`. Under each printed piece, link `oom.lt/a/{parent_alpha}_N`. Use the six-character alpha code without a piece suffix for purchased hardware. Match the hardware specification to the OOMP record and retain identity provenance. Record redirect verification separately from code generation.

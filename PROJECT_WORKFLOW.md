@@ -4,6 +4,8 @@ Start from project_base. Read the project's AGENTS.md, its active populate recor
 
 ## Modular source and build
 
+Classify each full ID by the materials and work it requires. Apply the [required outputs for every build](AGENTS.md#required-outputs-for-every-build). If the builder cuts stock, carry the cut records from populate into the standalone list, dimensioned sheet and the assembly PDF. Publish direct GitHub links from both README generators. Test regeneration with the documents absent.
+
 1. Keep one `config/part_details/<full-id>/working.yaml` per complete part and size. The taxonomy fields joined with underscores must match the directory name. Keep part-specific geometry, assembly actions, hardware identifiers, tolerances, units, evidence and open fit checks in that definition.
 2. Run `python working_oomp_populate.py` to check the definitions and propagate their values. Top-level geometry fields feed `oobb_details`. Check explicit overrides before changing geometry. Materialise the same ID into `parts_source/<full-id>/working.yaml` and `parts/<full-id>/working.yaml`.
 3. Run the project's `action_make_all.py` to generate CAD, print projects and publication assets through its `working_<function>.py` stages. Use the checked-in templates and retained source assets so the build works from a clean checkout. Run `action_generate_readmes.py` to refresh documentation for existing outputs.
