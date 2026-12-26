@@ -2,6 +2,8 @@
 
 Start with the project name and a plain description of the object: what it does, what it fits and what files the repository provides. Credit the inspiration immediately afterwards, linking both the specific source and its creator. Verify the creator's name rather than inferring it from a URL.
 
+Keep paired `README.md` and `README_AI.md` files at the project root and in generated canonical part folders. The overview shows the purpose, images, fitting guidance and downloads. The AI guide links the `config/part_details/<full-id>/working.yaml` inputs, reproducible commands, design evidence and open checks. Keep handwritten notes outside the generated README markers. Provide `python action_generate_readmes.py` for refreshing documentation from existing outputs. [Modular project workflow](PROJECT_WORKFLOW.md#modular-source-and-build)
+
 In the design README, show each [indexed printed piece](PRINTED_PIECES.md) under **Parts** with a linked thumbnail, name, plate, six-character MD5 alpha link followed by `_N` and direct SCAD and STL downloads. Show the four-word BIP39 link on each child README with `_N` after the last word. Keep the full kit link above the table. Repeat the relevant printed links with each assembly action. Keep the combined printer project under **3D Print** on the root README.
 
 Include this standard message near the description:
@@ -51,6 +53,6 @@ The primary HTML assembly link opens the landscape A4 viewer on page 1, the fron
 
 When the project publishes editable printer files, generate a **3D Print** heading in the root README. Place it before Assembly in projects that publish assembly guides. Link the combined project directory and its readable `output/main/README.md`, generated from `output/main/plates.yaml`. Store each design's 3MFs and `plates.yaml` alongside its STL and README in `parts/<id>/`. In **Parts**, use the shared renderer to show the download, printer, nozzle, material, local plate numbers, piece counts and short print notes. Link the YAML for source hashes, filament assignments and slice checks.
 
-Define descriptions, credits and version rows in the project's populate code and generate the landing README through the usual populate → working_oomp → working_scad progression. Changes must survive regeneration. This version-index layout takes precedence over the older four-section landing layout for multipart assembly projects; individual part catalogues retain their catalogue conventions. Store graphics and instructions inside each version's parts directory.
+Keep variant descriptions and part-specific references in the source definitions. Generate the landing README after population, materialisation and asset generation. Store graphics and instructions inside each version's parts directory.
 
 Link directly to the part folder and its individual manufacturing files. Publish models, artwork and instructions as loose files and omit generated ZIP downloads.

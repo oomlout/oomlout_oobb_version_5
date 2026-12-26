@@ -55,7 +55,7 @@ Store everything under `parts/<configuration-id>/assembly/`: `assembly_instructi
 
 ## Book structure and printing
 
-Define book text and options in `define_assembly_book()` in populate. A separate reusable `assembly_booklet.py` composes the book from the audited production inventory and rendered diagrams.
+Keep part-specific text and options in `config/part_details/<full-id>/working.yaml` and pass them through populate to `define_assembly_book()`. A separate reusable `assembly_booklet.py` composes the book from the audited production inventory and rendered diagrams.
 
 Use the [shared page plan](presentation/scripts/assembly_book_pages.py) when composing the PDF. Save its ordered page records in the assembly manifest and use them for the viewer, page images and validation report. The cover is page 1 and technical project details are on page 2. Put the printed-parts and OOMP inventory together on page 3 so the builder can gather everything before step 1. Instruction pages start on page 4. Follow the last instruction with the full-page, numbered finished-assembly view. Use write-in pages immediately before the back cover for the padding needed to bring the total to a multiple of four.
 
@@ -78,7 +78,7 @@ Use a print-oriented cover with a heavy perimeter rule, the solid black Oomlout 
 
 Use the unshaded vector artwork from `C:/gh/oomlout_media/logos/logo_vector_unshaded/oomlout-LOGO-unshaded-vector.svg`. Keep an unchanged source copy inside the project. The source symbol occupies the first three compound subpaths; the later subpaths form lettering. Preserve those first three paths, remove lettering and render the symbol in pure black. Save the derived vector in the part's assembly/assets folder and track the source hash. This is vector processing, not an AI-generated substitute logo.
 
-Write the inner-cover details as an editable default list in populate. Review every list entry and turn it into a direct technical bullet: reduction, motor body/shaft sizes, roller size, bearing sizes, screw joints, build command and brief verification status. Remove marketing language, repeated headings and long explanations.
+Write part-specific inner-cover details in the source definition. Use direct technical bullets for the reduction, motor dimensions, roller, bearings, screw joints, build command and verification status where relevant.
 
 Title page 3 **Parts**. Use the booklet’s black outer rule, heading type and running project name on both the inventory and write-in pages. Inside the inventory, give printed and purchased OOMP items separately outlined panels. Fit the panels and grid to their contents. Crop transparent margins on the source CAD thumbnails so a two-item inventory can show two large, recognizable objects and a long list can use additional rows. Keep names directly under each image, repeated quantities at its lower right and clickable codes under both printed and purchased items. Derive both panels from the same production manifest and merge identical purchased items by full identity across different roles. Count a complete motor once and reconcile the quantities against the physical assembly inventory.
 

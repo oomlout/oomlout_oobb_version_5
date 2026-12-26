@@ -58,4 +58,4 @@ Hardware requirements belong to the selected project and variant. For the cycloi
 
 Open the chosen part folder and follow its print preparation and assembly instructions. Multipart projects specify their own bearings, fasteners, fit adjustments and assembly order; the gearbox includes an [illustrated sequence](https://github.com/oomlout/oomlout_oobb_part_motor_gearbox_cycloidal_version_5#assembly) and an [assembly manual](https://github.com/oomlout/oomlout_oobb_part_motor_gearbox_cycloidal_version_5/blob/main/presentation/assembly-guide.pdf).
 
-To create documentation for another OOBB project, use the [presentation workflow](presentation/README.md), [technical style](presentation/STYLE.md) and [render style](RENDER_STYLE.md). For a part catalogue, follow the [compact catalogue standard](presentation/CATALOGUE_REFRESH.md).
+To start or migrate an OOBB project, follow the [modular project workflow](PROJECT_WORKFLOW.md#modular-source-and-build). For publication, use the [presentation workflow](presentation/README.md), [README guidelines](README_GUIDELINES.md) and [compact catalogue standard](presentation/CATALOGUE_REFRESH.md).

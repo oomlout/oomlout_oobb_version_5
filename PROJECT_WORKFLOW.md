@@ -2,6 +2,15 @@
 
 Start from project_base. Read the project's AGENTS.md, its active populate records and the source definition for the size you are changing. Follow the project's existing taxonomy for that family.
 
+## Modular source and build
+
+1. Keep one `config/part_details/<full-id>/working.yaml` per complete part and size. The taxonomy fields joined with underscores must match the directory name. Keep part-specific geometry, assembly actions, hardware identifiers, tolerances, units, evidence and open fit checks in that definition.
+2. Run `python working_oomp_populate.py` to check the definitions and propagate their values. Top-level geometry fields feed `oobb_details`. Check explicit overrides before changing geometry. Materialise the same ID into `parts_source/<full-id>/working.yaml` and `parts/<full-id>/working.yaml`.
+3. Run the project's `action_make_all.py` to generate CAD, print projects and publication assets through its `working_<function>.py` stages. Use the checked-in templates and retained source assets so the build works from a clean checkout. Run `action_generate_readmes.py` to refresh documentation for existing outputs.
+4. Use paired overviews and AI guides for the root and canonical part folders. Link the authoritative YAML and published files. Preserve handwritten text outside `<!-- oomp:readme:start -->` and `<!-- oomp:readme:end -->`. See [README guidelines](README_GUIDELINES.md).
+
+When migrating a populated project, copy each existing active option into its own definition and preserve the full ID, published paths, CAD inputs and kit order. Compare the generated records, STL hashes and print project contents before and after. Record intentional changes with the new definition.
+
 ## A seven-field example
 
 A concealed six-bar hinge with two 3 × 4 mounting plates, each 3 mm thick, has one catalogue entry.
@@ -21,7 +30,7 @@ The full ID is `oobb_part_hinge_concealed_six_bar_3_width_4_height_3_depth`. The
 ## Ownership and coding style
 
 1. In definition-backed projects, keep one `config/part_details/<full-id>/working.yaml` per size. Record measurements, units, tolerances, proposed values, evidence and open checks. Check any existing `oobb_details` overrides.
-2. Declare the design and its printable pieces in `working_oomp_populate.py`. Put editable keyword defaults at the start of each generation routine. Use explicit dictionaries, initialise a named empty list and append one entry per declaration. Give each role a stable index and quantity. For example, these are two roles in the same hinge.
+2. Declare part-specific roles and quantities in the YAML. Derive reusable design data in `working_oomp_populate.py`. Put editable keyword defaults at the start of generation routines. Use explicit multiline dictionaries and append each record to a named list. Give each role a stable index and quantity. For example, a populate recipe can derive these two hinge roles from its source.
 
 ```python
 def get_parts(**kwargs):
@@ -30,8 +39,16 @@ def get_parts(**kwargs):
     height = kwargs.get("height", source["height"])
     depth = kwargs.get("depth", source["depth"])
     pieces = []
-    pieces.append({"index": 1, "role": "frame_AB", "quantity": 1})
-    pieces.append({"index": 2, "role": "door_FG", "quantity": 1})
+    pieces.append({
+        "index": 1,
+        "role": "frame_AB",
+        "quantity": 1,
+    })
+    pieces.append({
+        "index": 2,
+        "role": "door_FG",
+        "quantity": 1,
+    })
     # Append each additional printable role here.
     ddict_parts = []
     ddict_parts.append({

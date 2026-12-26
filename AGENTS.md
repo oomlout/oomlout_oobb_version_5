@@ -2,6 +2,8 @@
 
 For a new part or size, start with [the project workflow and seven-field hinge example](PROJECT_WORKFLOW.md). It covers populate, OOMP materialisation, coding style and checks for moving assemblies.
 
+Use project_base's modular definitions for new projects and requested migrations. Keep one authoritative `config/part_details/<full-id>/working.yaml` per complete design, and use paired `README.md` and `README_AI.md` files at the project root and in each canonical part folder.
+
 Use this file when adding or updating outputs in an OOBB project. Start in the target checkout. Identify the requested output in the table, follow its recipe, then run its checks. The linked guides supply the layout measurements, data fields and specialist cases.
 
 For a repository rollout, start with the [OOBB v5 rollout runbook](AGENTS_ROLLOUT.md). Standalone printable parts such as plates use the catalogue and print workflow. Skip assembly publishing for those designs.
@@ -37,9 +39,9 @@ Use 7 mm plan radii at the ends of OOBB plates and 1.5 mm rounding on the upper 
 
 ## Find the source and the build command
 
-1. Find the active design list, the full OOMP ID builder, the production STL exporter and the normal build entry point. Start with `working_oomp_populate.py`, `working_oomp.py`, `working.py` and `action_make_all.py`. Follow the actual calls in the target. Archived versions and test prints often live beside active designs.
+1. Start with `config/part_details/<full-id>/working.yaml` and trace the loader in `working_oomp_populate.py`, materialisation in `working_oomp.py`, the production exporter and `action_make_all.py`. Follow the actual calls in the target when tracing a legacy project. Archived versions and test prints often live beside active designs.
 2. Trace one active ID from its populate record to its production STL and bill of materials (BOM). Record the printed quantity per role, purchased hardware, handed pieces and repeated copies. The book needs the complete assembly BOM. The printer project needs its printable subset. A multi-body STL may already contain the repeated copies.
-3. Edit the owning generator. Keep dimensions, labels and steps in populate. Use editable `**kwargs` defaults at the top of routines, explicit multiline dictionaries and a named empty list followed by a separate `.append(...)` for each record. Materialize records through `working_oomp.py`. Put each output in its own `working_<function>.py` stage and wire it into make-all after its inputs exist.
+3. Edit part-specific dimensions, labels, authored steps and evidence in the source definition. Let populate pass these values to reusable recipes. Use editable `**kwargs` defaults at the top of routines, explicit multiline dictionaries and a named empty list followed by a separate `.append(...)` for each declared record. Put each output in its own `working_<function>.py` stage and wire it into make-all after its inputs exist.
 4. For a shared format change, edit the helper in this base repo first, then refresh the copy used by the target. Keep its helpers and source assets in the target so a clean checkout can regenerate the outputs. The adoption commands below run from the target root and assume the base checkout is its sibling. Adjust the base path if needed.
 
 ## Catalogue and README
@@ -54,7 +56,7 @@ For a version-five catalogue refresh, use directory discovery, compact READMEs, 
 ## Assembly book
 
 1. Find the target's book composer and viewer exporter. For a first adoption, run `python ../oomlout_oobb_version_5/presentation/scripts/adopt_template.py .`. It installs the shared page plan and drawing helpers under `presentation/scripts/lib/`. Connect them to the target's renderer and composer. If the target already owns a native book module, use those helpers there. [Assembly instructions guide](ASSEMBLY_INSTRUCTIONS_GUIDE.md)
-2. Author each operation in populate with its written action, newly added physical instances and any explosion offsets. Render the cumulative assembly from production CAD. Keep previously fitted pieces in place and align new pieces with their mounting points. Use the numbered pictorial panels without arrows. Count each physical item once, at the step that introduces it.
+2. Author each operation in the part definition with its written action, newly added physical instances and any explosion offsets. Pass these through populate. Render the cumulative assembly from production CAD. Keep previously fitted pieces in place and align new pieces with their mounting points. Use the numbered pictorial panels without arrows. Count each physical item once, at the step that introduces it.
 3. Call `page_plan(step_count=...)` with the number of assembly operations. Save its records in the assembly manifest. Compose the PDF in this order and derive the viewer from the same plan. [Page planner](presentation/scripts/assembly_book_pages.py) · [Shared sheets](presentation/scripts/assembly_book_sheets.py)
 
    | Position | What to generate |
