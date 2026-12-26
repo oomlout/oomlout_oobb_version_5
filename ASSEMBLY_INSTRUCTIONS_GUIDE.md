@@ -23,6 +23,12 @@ For new projects use `parts/<full-id>/assembly/` with `assembly_instructions.pdf
 3. Run a clean make-all and a selected-ID rebuild with the documents initially absent. Verify paths, nonzero file sizes, CSV rows, cut lengths and counts against the resolved BOM. Check drawing extents and hole datums against production geometry. Verify the expected PDF pages in the manifest, extract the list text and render the pages to inspect the diagrams. Check sheet labels, step references, page order and viewer parity. Regenerate documentation when dimensions or quantities change.
 4. Add a regression for missing assets, stale dimensions and broken links. Fail publication if any required output or section is missing. Check every linked file is staged, and after an authorized push open the GitHub README links at the published revision. Report direct PDF, sheet and list links in the handoff.
 
+## Single-file offline guide
+
+Every assembly build publishes two complete individual files. Supply the full printable PDF and a self-contained HTML edition with every PDF page in order. Embed the page artwork, styles, scripts, fonts or glyph paths, and a downloadable byte-identical copy of the complete PDF. Embed the cutting and print documents when applicable. Keep original individual downloads available. A hosted viewer is an additional option.
+
+Copy only the HTML file to an empty folder and open it with networking disabled. Start on the cover. Check navigation, zoom, printing every page and saving the embedded PDF. Compare the saved bytes to the published PDF and check that the cut list, cutting diagrams, assembly sequence and final pages match. Fail publication if the page count, order or downloads differ or the guide needs adjacent files or a network connection. Include direct **Offline assembly guide (HTML)** and **Full assembly guide (PDF)** links in the root and part READMEs.
+
 ## Page and typography
 
 - A4 landscape: 297 x 210 mm, 6 mm outer margins, 4 mm gutters.
