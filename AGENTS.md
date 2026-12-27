@@ -108,3 +108,11 @@ For a version-five catalogue refresh, use directory discovery, compact READMEs, 
 ## Handoff
 
 Give the build command from the target root, link the requested files and report the checks actually run. For a book, show the rendered Parts page and link the PDF and viewer. For printer files, link the combined project, a per-design example and their YAML, with the number of designs, plates, objects and slicer warnings. Distinguish digital checks from any physical print or assembly test.
+
+## Publishing a new OOBB family
+
+Read the populated IDs and inspect the available exports before writing the overview. Show the current variants together in a Blender scene when their assembly or use differs. Check the installed meshes, including moving parts at both limits, and leave room for the fasteners. Keep a real photo first when available.
+
+Set the featured ID and assembly site in `working_ai.yaml`. Verify the hosted HTML opens, then check the offline download separately. Keep design-specific uses, fit checks and exceptions in `overrides`. Document any solid centre, nonstandard bearing seat, special print setting or other choice that changes which file to print.
+
+Put the verified print profile before any comparison project. The starter recognises `recommended.3mf` alongside `working.3mf`. Use the actual profile filename in the YAML and check the first layer preserves functional features. Test the exact ID's reproduction code and the exported file checks. Keep the native print mesh, nominal STEP and laser outline distinct. Publish the individual files and wire the build and documentation into make-all.

@@ -1,6 +1,8 @@
 # Edit descriptions and links here. Dimensions belong in the design records.
 # Project paths start at the root. Part and AI links start at parts/<full-id>/.
 project:
+  # Supply the published HTTPS root when this project has assembly guides.
+  guide_site: null
   title: OOBB plates
   featured: oobb_part_plate_basic_5_width_5_height_3_depth
   purpose: Build a frame on a 15 mm grid. Choose the footprint by counting holes along each edge, then choose the
@@ -15,12 +17,26 @@ project:
   check: Measure the distance between the outer hole centres. A 5 × 5 plate spans 60 mm between centres and 74 mm
     across the outside.
   links:
-    - label: Example design
-      path: parts/{id}/
-    - label: Print project
+    - label: Recommended print profile
+      path: parts/{id}/recommended.3mf
+      optional: true
+    - label: Standard 3MF
       path: parts/{id}/working.3mf
+      optional: true
     - label: Native STL
       path: parts/{id}/3dpr_solidcraft.stl
+      optional: true
+    - label: Nominal STEP
+      path: parts/{id}/true.step
+      optional: true
+    - label: Offline guide
+      path: parts/{id}/assembly/assembly_instructions.html
+      optional: true
+    - label: Offline guide
+      path: parts/{id}/assembly_instructions.html
+      optional: true
+    - label: Example design
+      path: parts/{id}/
     - label: Browse sizes
       path: navigation_oobb/
   credits:
@@ -32,6 +48,18 @@ project:
 
 part:
   links:
+    - label: Recommended print profile
+      path: recommended.3mf
+      optional: true
+    - label: Standard 3MF
+      path: working.3mf
+      optional: true
+    - label: Nominal STEP
+      path: true.step
+      optional: true
+    - label: Hole coordinates
+      path: holes.csv
+      optional: true
     - label: Offline assembly guide (HTML)
       path: assembly_instructions.html
       optional: true
@@ -49,9 +77,6 @@ part:
       optional: true
     - label: Cut list (CSV)
       path: cut_list.csv
-      optional: true
-    - label: Print project
-      path: working.3mf
       optional: true
     - label: Native STL
       path: 3dpr_solidcraft.stl
@@ -71,13 +96,76 @@ ai:
   edit: Edit the full-ID YAML in `config/part_details/` and preserve its taxonomy.
   verify: Compare the hole pitch with 15 mm and the outside dimensions with 15 × the grid count minus 1 mm per axis.
     Use the native mesh as the print reference.
-  source: To rebuild from the editable definition, run `python action_make_all.py --filter {id}` from the repository
-    root. This updates published files and can also refresh shared indexes.
+  source: |-
+    Run `python action_make_all.py --filter {id}` from the repository root after editing the plate definition. Check which IDs match the filter before refreshing shared indexes.
+
+    ### Check this export
+
+    Run from the repository root with Python 3.12 and PyYAML. This checks recorded printer project and source mesh hashes when a plate manifest is present. A matching hash confirms file identity. Check the sliced layers and physical fit separately.
+
+    ```python
+    from hashlib import sha256
+    import json
+    from pathlib import Path
+    import yaml
+
+    part = Path("parts") / "{id}"
+    assert (part / "working.yaml").is_file(), part
+    for mode in ("true", "3dpr"):
+        report = part / f"{mode}_solidcraft_measurements.json"
+        if report.is_file():
+            mesh = json.loads(report.read_bytes())["stl_export"]["final_mesh"]
+            assert mesh["watertight"] and mesh["positive_volume"], report
+            print(mode, mesh["bounds_mm"], mesh["solid_count"])
+
+    manifest = part / "plates.yaml"
+    if manifest.is_file():
+        jobs = yaml.safe_load(manifest.read_bytes())["files"]
+        assert jobs, manifest
+        for job in jobs:
+            project = part / job["file"]
+            assert sha256(project.read_bytes()).hexdigest() == job["sha256"], project
+            assert job["plates"], project
+            for plate in job["plates"]:
+                assert plate["source_stls"], project
+                for file, digest in zip(plate["source_stls"], plate["source_sha256"], strict=True):
+                    assert sha256(Path(file).read_bytes()).hexdigest() == digest, file
+            print("Checked", project)
+    else:
+        print("No printer project manifest for", part.name)
+    ```
   instructions:
-    scad: Run from the repository root with Python 3.12 and OpenSCAD on PATH. The output goes to `build/recreate/`
-      under this ID. This exports the committed geometry. Use the source workflow below after changing parameters.
+    scad: For a geometry comparison, run from the repository root with Python 3.12 and OpenSCAD on PATH. The output goes to `build/recreate/`
+      under this ID. Use the native print mesh for production when supplied. Use the source workflow below after changing parameters.
     assembly: This is an assembled view. Use the separate cutting and bracket files for fabrication.
   links:
+    - label: Recommended print profile
+      path: recommended.3mf
+      optional: true
+    - label: Standard 3MF
+      path: working.3mf
+      optional: true
+    - label: Nominal STEP
+      path: true.step
+      optional: true
+    - label: Hole coordinates
+      path: holes.csv
+      optional: true
+    - label: Print STEP
+      path: 3dpr.step
+      optional: true
+    - label: SolidCraft print model
+      path: 3dpr.solidcraft
+      optional: true
+    - label: Print measurements
+      path: 3dpr_solidcraft_measurements.json
+      optional: true
+    - label: Nominal measurements
+      path: true_solidcraft_measurements.json
+      optional: true
+    - label: Laser outline
+      path: laser_flat.dxf
+      optional: true
     - label: Layout SCAD
       path: 3dpr.scad
       optional: true
@@ -86,9 +174,6 @@ ai:
       optional: true
     - label: Native print mesh
       path: 3dpr_solidcraft.stl
-      optional: true
-    - label: Printer project
-      path: working.3mf
       optional: true
     - label: Plate assignments
       path: plates.yaml

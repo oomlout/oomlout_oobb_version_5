@@ -45,6 +45,12 @@ overrides:
       - {label: Nominal view, path: true_presentation.png}
 ```
 
+### Native exports and profile choices
+
+The workshop YAML includes optional links to print meshes, nominal STEP files, laser outlines, hole coordinates and measurements. A verified `recommended.3mf` appears before `working.3mf` when both exist. Change the path to match the project's actual profile. Check that each featured and part link points to the file the builder should use. Put profile-specific instructions under the corresponding full ID in `overrides`.
+
+The generated AI notes include a Python example that reads the final mesh reports and checks the printer project and source mesh hashes in `plates.yaml`. Run it from the project root. It uses the OOBB manifest format with repository-relative mesh paths. For a different layout or CAD backend, adapt `ai.source` or the ID's `source` override. Recheck the sliced layers and mechanical fit separately.
+
 ### Hosted assembly guides
 
 Set `guide_site` under `project` in the YAML to the published HTTPS site, for example `https://oomlout.github.io/your_repository/`. Publish standalone assembly HTML before enabling these links. The default route follows the file path from the repository root. Use `guide_routes` to map individual paths to custom site paths. Keep the local HTML as a self-contained file and check the public link in a browser.
