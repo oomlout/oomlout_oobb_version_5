@@ -1,5 +1,7 @@
 # OOBB project README guidelines
 
+For project overviews, use the [workshop templates and reviewed examples](presentation/workshop/README.md). Keep real photographs first and include a separate Blender scene in use. Use actual OOMP hardware models. Default to M6 hex bolts and select M3 countersunk screws for countersinks or socket caps for flat seats. Show general plates as building elements in mechanical constructions. In each AI guide give the exact full-ID recipe, input dimensions, expected outputs and checks. Preserve existing local credits, notices and assembly downloads.
+
 Start with the project name and a plain description of the object: what it does, what it fits and what files the repository provides. Credit the inspiration immediately afterwards, linking both the specific source and its creator. Verify the creator's name rather than inferring it from a URL.
 
 Keep paired `README.md` and `README_AI.md` files at the project root and in generated canonical part folders. The overview shows the purpose, images, fitting guidance and downloads. The AI guide links the `config/part_details/<full-id>/working.yaml` inputs, reproducible commands, design evidence and open checks. Keep handwritten notes outside the generated README markers. Provide `python action_generate_readmes.py` for refreshing documentation from existing outputs. [Modular project workflow](PROJECT_WORKFLOW.md#modular-source-and-build)

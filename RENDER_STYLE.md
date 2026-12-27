@@ -1,5 +1,7 @@
 # OOBB render style
 
+For project overviews, use the [workshop templates and reviewed examples](presentation/workshop/README.md). Keep real photographs first and include a separate Blender scene in use. Use actual OOMP hardware models. Default to M6 hex bolts and select M3 countersunk screws for countersinks or socket caps for flat seats. Show general plates as building elements in mechanical constructions. In each AI guide give the exact full-ID recipe, input dimensions, expected outputs and checks. Preserve existing local credits, notices and assembly downloads.
+
 Use this house style for presentation renders of OOBB parts, assemblies and habitat builds. Carry each part's material through the assembled, exploded and detail views.
 
 ## Filament colours

@@ -1,5 +1,7 @@
 # OOBB project instructions
 
+For project overviews, use the [workshop templates and reviewed examples](presentation/workshop/README.md). Keep real photographs first and include a separate Blender scene in use. Use actual OOMP hardware models. Default to M6 hex bolts and select M3 countersunk screws for countersinks or socket caps for flat seats. Show general plates as building elements in mechanical constructions. In each AI guide give the exact full-ID recipe, input dimensions, expected outputs and checks. Preserve existing local credits, notices and assembly downloads.
+
 For a new part or size, start with [the project workflow and seven-field hinge example](PROJECT_WORKFLOW.md). It covers populate, OOMP materialisation, coding style and checks for moving assemblies.
 
 Use project_base's modular definitions for new projects and requested migrations. Keep one authoritative `config/part_details/<full-id>/working.yaml` per complete design, and use paired `README.md` and `README_AI.md` files at the project root and in each canonical part folder.
