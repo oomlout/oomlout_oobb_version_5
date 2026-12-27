@@ -14,15 +14,63 @@ Start with a specific build and a real decision the builder faces. A cable enter
 
 ## Reader and agent paths
 
-1. **Overview**. Use [overview.md](overview.md) below the existing title. Name what fits and link the featured design, printer files and applicable guides. Keep verified credits and original notes. A real photo remains first. Give the Blender example a caption that distinguishes the printed objects from contextual props. Keep dimension sheets and size selectors below it.
-2. **Reproduction**. Use [recreate.md](recreate.md) at the project root for the featured ID and at each canonical design for that specific ID. Include the actual inputs and units, source, populated record, working record, executable Python, generated paths and a measurable check. Identify the authoritative CAD backend. Explain when SCAD just imports an existing STL. Record incomplete evidence explicitly.
-3. **Agent instructions**. Merge [agents.md](agents.md) with local instructions. Keep source-of-truth and project-specific exceptions close to the code. Avoid repeating a general repository tour in every file.
+1. **Overview**. Use [overview.md.j2](templates/overview.md.j2) below the existing title. Name what fits and link the featured design, printer files and applicable guides. Keep verified credits and original notes. A real photo remains first. Give the Blender example a caption that distinguishes the printed objects from contextual props. Keep dimension sheets and size selectors below it.
+2. **Reproduction**. Use [ai.md.j2](templates/ai.md.j2) at the project root for the featured ID and at each canonical design for that specific ID. Include the actual inputs and units, source, populated record, working record, executable Python, generated paths and a measurable check. Identify the authoritative CAD backend. Explain when SCAD just imports an existing STL. Record incomplete evidence explicitly.
+3. **Agent instructions**. Merge [agents.md.j2](templates/agents.md.j2) with local instructions. Keep source-of-truth and project-specific exceptions close to the code. Avoid repeating a general repository tour in every file.
 
 ## Adopt and maintain
 
-Copy the three Markdown templates and [studio.py](studio.py) into the project's `showcase/` folder. Put [working_showcase.py](working_showcase.py) at its root. Copy [the example manifest](brief.json) and [scene recipe](setup.py) into `showcase/` and replace their example, model paths, checks and build commands. A project with an existing in-use scene can point directly to it. For a new scene, compose the actual production meshes in millimetres, restore assembly transforms and use physical OOMP fasteners. Archive model source URLs by revision. Use hex-head bolts for M6 by default. M3 countersunk screws fit conical seats, socket caps fit flat ones. Show a mechanical construction for general-purpose plates. Use electronic equipment in the dedicated equipment projects.
+Start new work in [project_base](https://github.com/oomlout/project_base). Install `showcase/requirements.txt`. The starter has a usable empty catalogue. Once a source definition has a matching record in `parts/`, the documentation command builds both pages. Choose a full ID for `project.featured` or let the starter select the first built record. Set a project title, purpose and the checks that matter for this family.
 
-Run `python working_showcase.py --render` to rebuild the scene and guides. Use `python working_showcase.py` for text changes, then `python working_showcase.py --check`. Call the stage after the local publisher in make-all. Preserve other text outside the workshop markers. Inspect the render at README size, check focal objects and mounting points against source geometry and test the example on a clean checkout before publishing. Physical fit still requires a real build.
+### What to edit
+
+File | Purpose
+---|---
+[working_ai.yaml](working_ai.yaml) | Project text, featured design, optional photo, Blender scene, important links, part defaults, source instructions and checks. This example is for plates.
+`config/part_details/<id>/working.yaml` | Authoritative taxonomy, design inputs, dimensions and evidence. Generated families may instead use their populate recipe and resolved records.
+[Templates](templates/) | Jinja2 layouts for project, part, agent and AI pages. Missing template variables fail the build. The [dimensions block](templates/dimensions.md.j2) illustrates calculated values.
+[showcase/brief.json](brief.json) | Technical settings for the home filename, family, render argument list and exceptional IDs. Keep commands out of editorial YAML.
+[working_showcase.py](working_showcase.py) | Resolve files, calculate fields and generate executable per-ID examples. The local copy runs offline.
+
+Use root-relative `path` values in project links and part-relative paths under `part.links` or `ai.links`. Use `url` for external HTTPS links. Use `optional: true` for a file only some designs have. A missing required link stops the build. In project paths `{id}` becomes the featured ID. In the AI source instructions `{id}` becomes the selected ID and `{root}` points back to the project.
+
+To change just one design, add its full ID to `overrides`. The example below adds a local link, an application and a measurable check. Other supported fields are `verify`, `source` and `ai_links`. One override also feeds the featured guide if its ID is selected.
+
+```yaml
+overrides:
+  oobb_part_plate_basic_5_width_5_height_3_depth:
+    use: Stack two plates on spacers to make a two-level frame.
+    check: Check the corner hole spacing before fitting the spacers.
+    links:
+      - {label: Nominal view, path: true_presentation.png}
+```
+
+### Regenerate
+
+Run these commands from a project root. Use the first command for a complete documentation refresh and the second for a fast edit to the workshop sections alone.
+
+```powershell
+python action_generate_readmes.py
+python working_showcase.py
+python working_showcase.py --check
+```
+
+The publishing stage updates the sections between `<!-- workshop:start -->` and `<!-- workshop:end -->` and the project heading. Existing family publishers still own specialist galleries, parts indexes, assembly books and navigation. Use `python working_showcase.py --render` after changing a scene. The default make-all command includes publication.
+
+### Share a change
+
+Edit the master generator or templates here. Run [sync.py](sync.py) from this directory with one or more project paths. It copies only the generator, Jinja templates and documentation requirements and then rebuilds the pages. The check command detects outdated copies and stale pages without writing. Neither command pushes to Git.
+
+```powershell
+python sync.py C:/gh/project_base C:/gh/oomlout_oobb_part_plate_version_5
+python sync.py --check C:/gh/project_base C:/gh/oomlout_oobb_part_plate_version_5
+```
+
+### Scene requirements
+
+Use the [studio](studio.py) and [scene recipe](setup.py) as examples. Compose the production meshes in millimetres and restore the assembly transforms. Archive OOMP sources by revision. Default to M6 hex bolts. Use countersunk M3 screws on conical seats and socket caps on flat seats. Keep general plates mechanical. Show electronics in the dedicated equipment projects.
+
+Keep a real photograph first and the Blender example underneath. A photo takes `alt`, `image` and `original`. A scene takes `alt`, `image`, `file` and `caption`. Use null for missing media in a new project. Inspect the scene at README size and check scale, seating and clearances. Run the selected design's example on a clean checkout. Digital checks alone cannot establish physical fit.
 
 ## Why the AI guide is selective
 

@@ -1,0 +1,114 @@
+# Edit descriptions and links here. Dimensions belong in the design records.
+# Project paths start at the root. Part and AI links start at parts/<full-id>/.
+project:
+  title: OOBB plates
+  featured: oobb_part_plate_basic_5_width_5_height_3_depth
+  purpose: Build a frame on a 15 mm grid. Choose the footprint by counting holes along each edge, then choose the
+    thickness for the joint.
+  photo: null
+  scene:
+    alt: A two-level plate frame
+    image: showcase/in-use.jpg
+    file: showcase/workshop.blend
+    caption: Two 5 × 5 plates form a frame. Four OOMP M6 × 30 mm hex bolts pass through 15 mm nylon spacers and
+      into nuts underneath.
+  check: Measure the distance between the outer hole centres. A 5 × 5 plate spans 60 mm between centres and 74 mm
+    across the outside.
+  links:
+    - label: Example design
+      path: parts/{id}/
+    - label: Print project
+      path: parts/{id}/working.3mf
+    - label: Native STL
+      path: parts/{id}/3dpr_solidcraft.stl
+    - label: Browse sizes
+      path: navigation_oobb/
+  credits:
+    - label: OOBB system
+      url: https://github.com/oomlout/oomlout_oobb_version_5
+    - label: OOMP hardware sources
+      path: showcase/SOURCES.md
+  notice: AI-generated CAD illustration. Check physical fit before use.
+
+part:
+  links:
+    - label: Offline assembly guide (HTML)
+      path: assembly_instructions.html
+      optional: true
+    - label: Full assembly guide (PDF)
+      path: assembly_instructions.pdf
+      optional: true
+    - label: Offline assembly guide (HTML)
+      path: assembly/assembly_instructions.html
+      optional: true
+    - label: Full assembly guide (PDF)
+      path: assembly/assembly_instructions.pdf
+      optional: true
+    - label: Cut sheet (PDF)
+      path: cutting.pdf
+      optional: true
+    - label: Cut list (CSV)
+      path: cut_list.csv
+      optional: true
+    - label: Print project
+      path: working.3mf
+      optional: true
+    - label: Native STL
+      path: 3dpr_solidcraft.stl
+      optional: true
+    - label: Print layout
+      path: 3dpr.stl
+      optional: true
+    - label: Laser outline
+      path: laser_flat.dxf
+      optional: true
+  uses:
+    plate: Use a flat plate as a mounting face or a deck in a spaced frame.
+    strip: Use a single row of holes to join two points or brace a corner.
+    disc: Use the centre hole to locate the disc on a bolt.
+
+ai:
+  edit: Edit the full-ID YAML in `config/part_details/` and preserve its taxonomy.
+  verify: Compare the hole pitch with 15 mm and the outside dimensions with 15 × the grid count minus 1 mm per axis.
+    Use the native mesh as the print reference.
+  source: To rebuild from the editable definition, run `python action_make_all.py --filter {id}` from the repository
+    root. This updates published files and can also refresh shared indexes.
+  instructions:
+    scad: Run from the repository root with Python 3.12 and OpenSCAD on PATH. The output goes to `build/recreate/`
+      under this ID. This exports the committed geometry. Use the source workflow below after changing parameters.
+    assembly: This is an assembled view. Use the separate cutting and bracket files for fabrication.
+  links:
+    - label: Layout SCAD
+      path: 3dpr.scad
+      optional: true
+    - label: Layout STL
+      path: 3dpr.stl
+      optional: true
+    - label: Native print mesh
+      path: 3dpr_solidcraft.stl
+      optional: true
+    - label: Printer project
+      path: working.3mf
+      optional: true
+    - label: Plate assignments
+      path: plates.yaml
+      optional: true
+    - label: Fit checks
+      path: checks.json
+      optional: true
+    - label: Cut sheet
+      path: cutting.pdf
+      optional: true
+    - label: Assembly PDF
+      path: assembly/assembly_instructions.pdf
+      optional: true
+
+# Optional full-ID fields include use, check, verify, source, links and ai_links.
+overrides:
+  oobb_part_plate_basic_5_width_5_height_3_depth:
+    use: Stack two plates on four spacers to make the frame shown in the workshop scene.
+    check: Measure between opposite corner hole centres along one edge before fitting the spacers. Leave clearance
+      for the nuts below the lower plate.
+    links:
+      - label: Nominal view
+        path: true_presentation.png

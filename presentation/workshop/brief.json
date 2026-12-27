@@ -1,36 +1,6 @@
 {
   "home": "README.md",
-  "id": "oobb_part_plate_basic_5_width_5_height_3_depth",
-  "example": "A two-level plate frame",
-  "purpose": "Build a frame on a 15 mm grid. Choose the footprint by counting holes along each edge, then choose the thickness for the joint.",
-  "caption": "Two 5 × 5 plates form a frame. Four OOMP M6 × 30 mm hex bolts pass through 15 mm nylon spacers and into nuts underneath.",
-  "check": "Measure the distance between the outer hole centres. A 5 × 5 plate spans 60 mm between centres and 74 mm across the outside.",
-  "verify": "Compare the hole pitch with 15 mm and the outside dimensions with 15 × the grid count minus 1 mm per axis. Use the native mesh as the print reference.",
-  "edit": "Edit the full-ID YAML in `config/part_details/` and preserve its taxonomy.",
-  "source": "To rebuild from the editable definition, run `python action_make_all.py --filter {id}` from the repository root. This updates published files and can also refresh shared indexes.",
-  "photo": "",
-  "photo_path": null,
-  "links": [
-    [
-      "parts/oobb_part_plate_basic_5_width_5_height_3_depth/",
-      "Example design"
-    ],
-    [
-      "parts/oobb_part_plate_basic_5_width_5_height_3_depth/working.3mf",
-      "Print project"
-    ],
-    [
-      "parts/oobb_part_plate_basic_5_width_5_height_3_depth/3dpr_solidcraft.stl",
-      "Native STL"
-    ],
-    [
-      "navigation_oobb/",
-      "Browse sizes"
-    ]
-  ],
   "mode": "design",
-  "image": "showcase/in-use.jpg",
-  "scene": "showcase/workshop.blend",
   "render": [
     "blender",
     "-b",
@@ -43,7 +13,6 @@
     "-P",
     "showcase/studio.py"
   ],
-  "credit": "[OOBB system](https://github.com/oomlout/oomlout_oobb_version_5) · [OOMP hardware sources](showcase/SOURCES.md) · AI-generated CAD illustration. Check physical fit before use.",
   "extra": [],
   "exclude": []
 }

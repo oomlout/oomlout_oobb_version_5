@@ -1,5 +1,7 @@
 # OOBB generator and components
 
+Author project copy and important links in [working_ai.yaml](presentation/workshop/working_ai.yaml). Keep dimensions in the design records. Use the [shared Jinja templates](presentation/workshop/templates/) and [sync command](presentation/workshop/sync.py) for layout changes. Start new repositories from [project_base](https://github.com/oomlout/project_base).
+
 For project overviews, use the [workshop templates and reviewed examples](presentation/workshop/README.md). Keep real photographs first and include a separate Blender scene in use. Use actual OOMP hardware models. Default to M6 hex bolts and select M3 countersunk screws for countersinks or socket caps for flat seats. Show general plates as building elements in mechanical constructions. In each AI guide give the exact full-ID recipe, input dimensions, expected outputs and checks. Preserve existing local credits, notices and assembly downloads.
 
 AI-generated images and instructions. Errors possible.
