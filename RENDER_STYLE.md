@@ -1,5 +1,7 @@
 # OOBB render style
 
+Use teal as the primary OOBB plate colour, black second and sunflower yellow third. Never use white for OOBB plates. Show OOBB mounting plates and adapters at real hole centres. Use wood screws with matching cosmetic adapters and caps on wall-mounted tool holders. Check bolt heads, nuts and the full path of moving parts for interference.
+
 For project overviews, use the [workshop templates and reviewed examples](presentation/workshop/README.md). Keep real photographs first and include a separate Blender scene in use. Use actual OOMP hardware models. Default to M6 hex bolts and select M3 countersunk screws for countersinks or socket caps for flat seats. Show general plates as building elements in mechanical constructions. In each AI guide give the exact full-ID recipe, input dimensions, expected outputs and checks. Preserve existing local credits, notices and assembly downloads.
 
 Use this house style for presentation renders of OOBB parts, assemblies and habitat builds. Carry each part's material through the assembled, exploded and detail views.
@@ -10,11 +12,11 @@ Use this house style for presentation renders of OOBB parts, assemblies and habi
 | --- | --- | --- | --- |
 | Primary | Turquoise 10605, called **teal** in OOBB | `#00B1B7` | The habitat body, enclosure, main plate and other large printed surfaces. Teal should read first in the assembled view. |
 | Secondary | Black 10101 | `#000000` | A support, bridge, saddle or secondary mechanical group. Use soft reflections to reveal edges and recessed features. |
-| Highlight | Sunflower Yellow 10402 | `#FEC601` | Small spot accents only, such as an index mark or a small adjustment indicator. Never use yellow for an entire hub, ring, sleeve or other substantial component. |
+| Highlight | Sunflower Yellow 10402 | `#FEC601` | Use for the third plate, contrasting moving members or an adjustment indicator. |
 
 Use the swatches as sRGB. Convert them to linear RGB for Blender shader inputs. Give PLA a satin finish with metallic at zero and roughness near 0.4. A near-black shader such as `#121212` keeps details readable under studio lighting. Purchased motors, bearings, fasteners and contacts keep their physical materials. These filament swatches were sampled from the manufacturer's PLA Basic colour selector. [Bambu Lab PLA Basic](https://uk.store.bambulab.com/products/pla-basic-filament)
 
-Use teal for the primary body and black for rotating hubs and other secondary mechanical parts. Yellow is only ever a spot colour for small accents; a mechanism does not need to use all three colours. Keep each role consistent across views and name it in the palette key.
+Use teal for the primary body and black for rotating hubs and other secondary mechanical parts. Use sunflower yellow as the third colour where an additional plate or moving component needs contrast. Keep each role consistent across views and name it in the palette key.
 
 ## Presentation
 

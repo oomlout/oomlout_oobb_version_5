@@ -45,6 +45,10 @@ overrides:
       - {label: Nominal view, path: true_presentation.png}
 ```
 
+### Hosted assembly guides
+
+Set `guide_site` under `project` in the YAML to the published HTTPS site, for example `https://oomlout.github.io/your_repository/`. Publish standalone assembly HTML before enabling these links. The default route follows the file path from the repository root. Use `guide_routes` to map individual paths to custom site paths. Keep the local HTML as a self-contained file and check the public link in a browser.
+
 ### Regenerate
 
 Run these commands from a project root. Use the first command for a complete documentation refresh and the second for a fast edit to the workshop sections alone.
@@ -67,6 +71,8 @@ python sync.py --check C:/gh/project_base C:/gh/oomlout_oobb_part_plate_version_
 ```
 
 ### Scene requirements
+
+Use teal as the primary OOBB plate colour, black second and sunflower yellow third. Never use white for OOBB plates. Show OOBB mounting plates and adapters at real hole centres. Use wood screws with matching cosmetic adapters and caps on wall-mounted tool holders. Check bolt heads, nuts and the full path of moving parts for interference.
 
 Use the [studio](studio.py) and [scene recipe](setup.py) as examples. Compose the production meshes in millimetres and restore the assembly transforms. Archive OOMP sources by revision. Default to M6 hex bolts. Use countersunk M3 screws on conical seats and socket caps on flat seats. Keep general plates mechanical. Show electronics in the dedicated equipment projects.
 
